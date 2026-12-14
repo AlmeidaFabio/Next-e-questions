@@ -1,5 +1,6 @@
 import { ApiErrorType } from "@/types/ApiErrorType";
 import ApiError from "@/utils/ApiError";
+import { authService } from "@/services/authService";
 
 export class ApiService {
   private readonly baseUrl: string;
@@ -21,13 +22,26 @@ export class ApiService {
     try {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
+      const headers = new Headers(options?.headers);
+      // Sem Accept JSON, o Laravel redireciona tokens inválidos para /login,
+      // o que vira erro de CORS/"Failed to fetch" no navegador.
+      if (!headers.has('Accept')) {
+        headers.set('Accept', 'application/json');
+      }
       const response = await fetch(`${this.baseUrl}${endpoint}`, {
         ...options,
+        headers,
         signal: controller.signal,
       });
       clearTimeout(timeoutId);
       
       if (!response.ok) {
+        if (response.status === 401) {
+          authService.clearAuthData();
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new Event('auth:session-expired'));
+          }
+        }
         throw new ApiError(
           this.getErrorType(response.status),
           response.status

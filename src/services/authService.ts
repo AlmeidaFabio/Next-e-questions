@@ -63,7 +63,7 @@ class AuthService {
     try {
       response = await fetch(`${API_URL}/auth/login`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({ email, password }),
       });
     } catch {
@@ -97,7 +97,7 @@ class AuthService {
     try {
       response = await fetch(`${API_URL}/auth/register`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({ name, email, password, password_confirmation }),
       });
     } catch {
@@ -135,7 +135,7 @@ class AuthService {
     
     try {
       const response = await fetch(`${API_URL}/user`, {
-        headers: { 'Authorization': `Bearer ${token}` },
+        headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' },
       });
       
       if (response.status === 401) {
@@ -162,7 +162,8 @@ class AuthService {
           method: 'POST',
           headers: { 
             'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
           },
         });
       }
@@ -187,7 +188,7 @@ class AuthService {
     try {
       response = await fetch(`${API_URL}/account`, {
         method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${token}` },
+        headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' },
       });
     } catch {
       throw new Error('Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.');
@@ -240,7 +241,7 @@ class AuthService {
     try {
       const response = await fetch(`${API_URL}/auth/validate`, {
         method: 'GET',
-        headers: { 'Authorization': `Bearer ${token}` },
+        headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' },
       });
       return response.ok;
     } catch {
