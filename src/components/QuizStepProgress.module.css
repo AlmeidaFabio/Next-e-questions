@@ -1,0 +1,74 @@
+.nav {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+}
+
+.step {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--color-text-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-size: 0.75rem;
+}
+
+.current {
+  background: #3b0764;
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+.current .number {
+  background: #ffffff;
+  color: #3b0764;
+}
+
+.completed {
+  border-color: rgba(134, 239, 172, 0.7);
+  color: #ffffff;
+}
+
+.completed .number {
+  background: #15803d;
+  color: #ffffff;
+}
+
+.upcoming {
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 560px) {
+  .step {
+    padding: 6px 9px;
+    font-size: 0.78rem;
+  }
+}

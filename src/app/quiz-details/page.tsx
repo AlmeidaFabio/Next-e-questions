@@ -3,6 +3,8 @@ import React, { useEffect, useState, Suspense } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/authContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { AppShell } from "@/components/AppShell";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { StorageService } from "@/services/storageService";
 import { formatTime } from "@/utils/timeUtils";
 import styles from "./quiz-details.module.css";
@@ -14,9 +16,11 @@ import { useSearchParams } from "next/navigation";
 export default function QuizDetailsPage() {
   return (
     <ProtectedRoute>
-      <Suspense fallback={<div className={styles.container}><div className={styles.loading}>Carregando detalhes...</div></div>}>
-        <QuizDetailsContent />
-      </Suspense>
+      <AppShell>
+        <Suspense fallback={<div className={styles.container}><div className={styles.loading}>Carregando detalhes...</div></div>}>
+          <QuizDetailsContent />
+        </Suspense>
+      </AppShell>
     </ProtectedRoute>
   );
 }
@@ -30,6 +34,8 @@ function QuizDetailsContent() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [showAnswers, setShowAnswers] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
 
   // Pega o id do quiz via query param (?id=...)
   const quizId = searchParams.get("id");
@@ -60,27 +66,28 @@ function QuizDetailsContent() {
 
   const handleDeleteQuiz = async () => {
     if (!quiz || !user?.id) return;
-    if (!window.confirm("Tem certeza que deseja excluir este simulado? Esta ação não pode ser desfeita.")) return;
+    setDeleteDialogOpen(false);
+    setDeleteError("");
+
     try {
       await StorageService.deleteSavedQuiz(user.id, quiz.id);
-      alert("Simulado excluído com sucesso.");
       router.back();
     } catch {
-      alert("Erro ao excluir simulado.");
+      setDeleteError("Erro ao excluir simulado. Tente novamente.");
     }
   };
 
   if (isLoading) {
     return (
-      <div className={styles.container}>
+      <main id="conteudo" className={styles.container}>
         <div className={styles.loading}>Carregando detalhes...</div>
-      </div>
+      </main>
     );
   }
 
   if (error || !quiz) {
     return (
-      <div className={styles.container}>
+      <main id="conteudo" className={styles.container}>
         <div className={styles.error}>{error || "Erro ao carregar detalhes do simulado"}</div>
         <div className={styles.header}>
           <button className={styles.backButton} onClick={() => router.back()} type="button">
@@ -88,7 +95,7 @@ function QuizDetailsContent() {
           </button>
           <h1 className={styles.title}>Detalhes do Simulado</h1>
         </div>
-      </div>
+      </main>
     );
   }
 
@@ -97,7 +104,7 @@ function QuizDetailsContent() {
   const time = formatTime(quiz.timeSpent);
 
   return (
-    <div className={styles.container}>
+    <main id="conteudo" className={styles.container}>
       <div className={styles.header}>
         <button className={styles.backButton} onClick={() => router.back()} type="button">
           <FaArrowLeft /> Voltar
@@ -137,10 +144,13 @@ function QuizDetailsContent() {
         >
           <FaEye /> {showAnswers ? 'Ocultar Respostas' : 'Ver Respostas'}
         </button>
-        <button className={styles.deleteButton} type="button" onClick={handleDeleteQuiz}>
+        <button className={styles.deleteButton} type="button" onClick={() => setDeleteDialogOpen(true)}>
           <FaTrash /> Excluir
         </button>
       </div>
+      {deleteError && (
+        <p className={styles.error} role="alert">{deleteError}</p>
+      )}
       {/* Respostas do simulado */}
       {showAnswers && (
         <div className={styles.answersSection}>
@@ -183,6 +193,15 @@ function QuizDetailsContent() {
           })}
         </div>
       )}
-    </div>
+      <ConfirmDialog
+        open={deleteDialogOpen}
+        title="Excluir simulado?"
+        message="Este simulado será removido do histórico e esta ação não pode ser desfeita."
+        confirmLabel="Excluir"
+        onConfirm={handleDeleteQuiz}
+        onCancel={() => setDeleteDialogOpen(false)}
+        danger
+      />
+    </main>
   );
 } 

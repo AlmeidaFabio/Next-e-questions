@@ -1,9 +1,8 @@
 .container {
   min-height: 100vh;
   width: 100%;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #330948 100%);
+  background: var(--gradient-primary);
   background-size: 200% 200%;
-  animation: gradientShift 8s ease infinite;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -129,13 +128,13 @@
   transition: background 0.2s;
 }
 .scoreBadge[data-status="success"] {
-  background: #10b981;
+  background: #15803d;
 }
 .scoreBadge[data-status="warning"] {
-  background: #f59e0b;
+  background: #b45309;
 }
 .scoreBadge[data-status="error"] {
-  background: #ef4444;
+  background: #b91c1c;
 }
 .detailsSection {
   border-top: 1px solid rgba(255,255,255,0.13);

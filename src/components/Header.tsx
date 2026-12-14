@@ -1,37 +1,24 @@
 "use client"
 import React from 'react';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useAuth } from '@/contexts/authContext';
+import ThemeToggle from './ThemeToggle';
 import styles from './Header.module.css';
 
 export function Header() {
-  const router = useRouter();
   const { user } = useAuth();
-
-  const handleHomeClick = () => {
-    router.push('/');
-  };
-
-  const handleProfileClick = () => {
-    if (user) {
-      router.push('/user');
-    } else {
-      router.push('/login');
-    }
-  };
+  const pathname = usePathname();
+  const profileHref = user ? '/user' : '/login';
 
   return (
     <header className={styles.header}>
       <div className={styles.container}>
         <div className={styles.content}>
-          {/* Logo/Título */}
-          <div className={styles.logo}>
-            <h1 className={styles.title}>
-              Edital em Questão
-            </h1>
-          </div>
+          <Link href="/" className={styles.logo} aria-label="Edital em Questão — página inicial">
+            <span className={styles.title}>Edital em Questão</span>
+          </Link>
 
-          {/* Saudação no centro */}
           <div className={styles.greeting}>
             {user ? (
               <span className={styles.greetingText}>
@@ -44,20 +31,22 @@ export function Header() {
             )}
           </div>
 
-          {/* Menu de Navegação */}
-          <nav className={styles.nav}>
-            <button
-              onClick={handleHomeClick}
+          <nav className={styles.nav} aria-label="Navegação principal">
+            <Link
+              href="/"
               className={styles.navButton}
+              aria-current={pathname === '/' ? 'page' : undefined}
             >
               Home
-            </button>
-            <button
-              onClick={handleProfileClick}
+            </Link>
+            <Link
+              href={profileHref}
               className={styles.navButton}
+              aria-current={pathname === profileHref ? 'page' : undefined}
             >
               {user ? 'Perfil' : 'Login'}
-            </button>
+            </Link>
+            <ThemeToggle />
           </nav>
         </div>
       </div>

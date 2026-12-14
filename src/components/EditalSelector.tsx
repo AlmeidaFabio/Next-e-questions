@@ -32,6 +32,7 @@ export default function EditalSelector({ editais, selectedEdital, onSelectEdital
               key={edital.id === null ? 'all' : edital.id}
               className={`${styles.editalCard} ${isSelected ? styles.editalCardSelected : ''}`}
               onClick={() => onSelectEdital(edital.id === null ? null : edital)}
+              aria-pressed={isSelected}
               type="button"
             >
               <div className={styles.cardGradient}>

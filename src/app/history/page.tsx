@@ -3,15 +3,19 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from '@/contexts/authContext';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
+import { AppShell } from '@/components/AppShell';
 import { StorageService } from '@/services/storageService';
 import { SavedQuiz } from '@/types/Storage';
 import { formatTime } from '@/utils/timeUtils';
+import { FaHistory } from 'react-icons/fa';
 import styles from './history.module.css';
 
 export default function HistoryPage() {
   return (
     <ProtectedRoute>
-      <HistoryContent />
+      <AppShell>
+        <HistoryContent />
+      </AppShell>
     </ProtectedRoute>
   );
 }
@@ -46,15 +50,15 @@ function HistoryContent() {
 
   if (isLoading) {
     return (
-      <div className={styles['history-loading-container']}>
+      <main id="conteudo" className={styles['history-loading-container']}>
         <div className={styles['history-loader']} />
         <span className={styles['history-loading-text']}>Carregando histórico...</span>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className={styles['history-container']}>
+    <main id="conteudo" className={styles['history-container']}>
       <div className={styles['history-header']}>
         <button
           className={styles['history-back-button']}
@@ -67,7 +71,7 @@ function HistoryContent() {
       </div>
       {quizzes.length === 0 ? (
         <div className={styles['history-empty-container']}>
-          <span className={styles['history-empty-icon']}>📚</span>
+          <span className={styles['history-empty-icon']} aria-hidden="true"><FaHistory /></span>
           <h2 className={styles['history-empty-title']}>Nenhum simulado encontrado</h2>
           <p className={styles['history-empty-text']}>
             Complete seu primeiro simulado para ver o histórico aqui.
@@ -91,7 +95,7 @@ function HistoryContent() {
                     <span className={styles['history-quiz-date']}>{date}</span>
                     <span
                       className={styles['history-score-badge']}
-                      style={{ backgroundColor: percentage >= 70 ? '#4caf50' : percentage >= 50 ? '#2196f3' : '#f44336' }}
+                      style={{ backgroundColor: percentage >= 70 ? '#15803d' : percentage >= 50 ? '#1d4ed8' : '#b91c1c' }}
                     >
                       {percentage}%
                     </span>
@@ -116,6 +120,6 @@ function HistoryContent() {
           })}
         </div>
       )}
-    </div>
+    </main>
   );
 } 

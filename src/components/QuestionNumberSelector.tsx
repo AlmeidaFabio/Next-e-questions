@@ -1,4 +1,5 @@
 import React from "react";
+import { FaListOl } from "react-icons/fa";
 import styles from "./QuestionNumberSelector.module.css";
 
 interface QuestionNumberSelectorProps {
@@ -7,6 +8,7 @@ interface QuestionNumberSelectorProps {
   options: number[];
   disabled?: boolean;
   onConclude: () => void;
+  onBack?: () => void;
 }
 
 export default function QuestionNumberSelector({
@@ -15,6 +17,7 @@ export default function QuestionNumberSelector({
   options,
   disabled,
   onConclude,
+  onBack,
 }: QuestionNumberSelectorProps) {
   return (
     <>
@@ -33,16 +36,14 @@ export default function QuestionNumberSelector({
                   : styles.optionCard
               }
               onClick={() => setNumberOfQuestions(option)}
+              aria-pressed={isSelected}
               type="button"
             >
-              <div
-                className={isSelected ? styles.selectedGradient : undefined}
-                style={isSelected ? { background: 'linear-gradient(90deg, var(--color-primary), var(--color-secondary))' } : {}}
-              >
+              <div>
                 <div className={styles.cardContent}>
                   <div className={styles.cardHeader}>
                     <div className={styles.optionInfo}>
-                      <span className={styles.optionIcon}>📊</span>
+                      <span className={styles.optionIcon} aria-hidden="true"><FaListOl /></span>
                       <span className={isSelected ? `${styles.optionTitle} ${styles.selectedText}` : styles.optionTitle}>
                         {option} questões
                       </span>
@@ -61,16 +62,23 @@ export default function QuestionNumberSelector({
           );
         })}
       </div>
-      <button
-        className={`${styles.actionButton} ${disabled ? styles.actionButtonDisabled : ""}`}
-        onClick={onConclude}
-        disabled={disabled}
-        type="button"
-      >
-        <span className={styles.buttonGradient}>
-          <span className={styles.actionButtonText}>Finalizar Configuração</span>
-        </span>
-      </button>
+      <div className={styles.actionsRow}>
+        {onBack && (
+          <button className={styles.backActionButton} onClick={onBack} type="button">
+            Voltar
+          </button>
+        )}
+        <button
+          className={`${styles.actionButton} ${disabled ? styles.actionButtonDisabled : ""}`}
+          onClick={onConclude}
+          disabled={disabled}
+          type="button"
+        >
+          <span className={styles.buttonGradient}>
+            <span className={styles.actionButtonText}>Revisar simulado</span>
+          </span>
+        </button>
+      </div>
     </>
   );
 }

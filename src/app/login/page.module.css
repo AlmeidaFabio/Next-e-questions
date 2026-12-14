@@ -1,12 +1,19 @@
-.container {
+  .container {
+    position: relative;
     min-height: 100vh;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: var(--spacing-md);
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+    background: var(--gradient-primary);
     background-size: 200% 200%;
-    animation: gradientShift 8s ease infinite;
+  }
+
+  .themeCorner {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 5;
   }
   
   @keyframes gradientShift {
@@ -24,12 +31,13 @@
   .form {
     width: 100%;
     max-width: 420px;
-    background: rgba(255, 255, 255, 0.95);
+    background: var(--auth-form-bg);
     backdrop-filter: blur(20px);
     border-radius: var(--radius-lg);
     padding: var(--spacing-xl);
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid var(--auth-form-border);
+    color: var(--auth-form-text);
     animation: fadeInUp 0.6s ease-out;
   }
   
@@ -59,7 +67,7 @@
     justify-content: center;
     width: 64px;
     height: 64px;
-    background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+    background: var(--gradient-button);
     border-radius: 50%;
     margin-bottom: var(--spacing-sm);
     box-shadow: 0 8px 24px rgba(119, 42, 220, 0.3);
@@ -78,16 +86,15 @@
   .title {
     font-size: 1.75rem;
     font-weight: 700;
-    color: var(--color-background-dark);
+    color: var(--auth-form-text);
     margin-bottom: var(--spacing-xs);
     line-height: 1.2;
   }
   
   .subtitle {
     font-size: 1rem;
-    color: var(--color-text-secondary);
+    color: var(--auth-form-muted);
     font-weight: 400;
-    opacity: 0.8;
   }
   
   .inputContainer {
@@ -98,7 +105,7 @@
     display: block;
     font-size: 0.875rem;
     font-weight: 600;
-    color: var(--color-background-dark);
+    color: var(--auth-form-text);
     margin-bottom: var(--spacing-xs);
     text-transform: uppercase;
     letter-spacing: 0.5px;
@@ -113,67 +120,79 @@
   .inputIcon {
     position: absolute;
     left: var(--spacing-sm);
-    color: var(--color-text-secondary);
+    color: var(--auth-form-muted);
     z-index: 2;
     transition: color 0.3s ease;
   }
   
   .input {
     width: 100%;
-    padding: var(--spacing-sm) var(--spacing-sm) var(--spacing-sm) 48px;
-    border: 2px solid #e1e5e9;
+    padding: var(--spacing-sm) 48px var(--spacing-sm) 48px;
+    border: 2px solid var(--auth-input-border);
     border-radius: var(--radius-md);
     font-size: 1rem;
-    background: white;
-    color: var(--color-background-dark);
+    background: var(--auth-input-bg);
+    color: var(--auth-input-text);
     transition: all 0.3s ease;
     outline: none;
   }
   
   .input:focus {
-    border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px rgba(119, 42, 220, 0.1);
+    border-color: var(--auth-focus);
+    box-shadow: 0 0 0 3px var(--auth-focus-ring);
   }
   
   .input:focus + .inputIcon,
   .inputWrapper:focus-within .inputIcon {
-    color: var(--color-primary);
+    color: var(--auth-focus);
   }
   
   .input::placeholder {
-    color: var(--color-text-secondary);
-    opacity: 0.6;
+    color: var(--auth-form-placeholder);
+    opacity: 1;
   }
   
   .passwordToggle {
     position: absolute;
-    right: var(--spacing-sm);
+    right: 4px;
     background: none;
     border: none;
-    color: var(--color-text-secondary);
+    color: var(--auth-form-muted);
     cursor: pointer;
-    padding: 4px;
+    padding: 0;
     border-radius: 4px;
     transition: all 0.3s ease;
     z-index: 2;
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
   
   .passwordToggle:hover {
-    color: var(--color-primary);
-    background: rgba(119, 42, 220, 0.1);
+    color: var(--auth-link);
+    background: var(--auth-focus-ring);
   }
   
   .passwordToggle:focus {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--auth-focus);
     outline-offset: 2px;
   }
   
   .fieldError {
     display: block;
-    color: var(--color-error);
-    font-size: 0.8rem;
+    color: var(--auth-error);
+    font-size: 0.875rem;
     margin-top: 4px;
     font-weight: 500;
+  }
+
+  .fieldHint {
+    display: block;
+    color: var(--auth-form-muted);
+    font-size: 0.875rem;
+    margin-top: 4px;
   }
   
   .forgotPassword {
@@ -184,7 +203,7 @@
   .forgotPasswordText {
     background: none;
     border: none;
-    color: var(--color-primary);
+    color: var(--auth-link);
     font-size: 0.875rem;
     cursor: pointer;
     text-decoration: underline;
@@ -193,11 +212,11 @@
   }
   
   .forgotPasswordText:hover {
-    color: var(--color-primary-hover);
+    color: var(--auth-link-hover);
   }
   
   .forgotPasswordText:focus {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--auth-focus);
     outline-offset: 2px;
     border-radius: 4px;
   }
@@ -207,19 +226,19 @@
     align-items: center;
     gap: var(--spacing-xs);
     padding: var(--spacing-sm);
-    background: rgba(241, 63, 63, 0.1);
-    border: 1px solid rgba(241, 63, 63, 0.2);
+    background: var(--auth-error-bg);
+    border: 1px solid var(--auth-error-border);
     border-radius: var(--radius-sm);
     margin-bottom: var(--spacing-md);
   }
   
   .errorIcon {
-    color: var(--color-error);
+    color: var(--auth-error);
     flex-shrink: 0;
   }
   
   .error {
-    color: var(--color-error);
+    color: var(--auth-error);
     font-size: 0.875rem;
     font-weight: 500;
     line-height: 1.4;
@@ -228,7 +247,7 @@
   .button {
     width: 100%;
     padding: var(--spacing-sm) var(--spacing-md);
-    background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+    background: var(--gradient-button);
     border: none;
     border-radius: var(--radius-md);
     color: white;
@@ -265,9 +284,15 @@
   .button:active {
     transform: translateY(0);
   }
+
+  .button:disabled {
+    cursor: wait;
+    opacity: 0.8;
+    transform: none;
+  }
   
   .button:focus {
-    outline: 3px solid rgba(119, 42, 220, 0.3);
+    outline: 3px solid var(--auth-focus);
     outline-offset: 2px;
   }
   
@@ -293,7 +318,7 @@
   }
   
   .buttonTextDisabled {
-    color: var(--color-text-secondary);
+    color: var(--auth-form-muted);
   }
   
   .loading {
@@ -330,12 +355,12 @@
   .dividerLine {
     flex: 1;
     height: 1px;
-    background: #e1e5e9;
+    background: var(--auth-divider);
   }
   
   .dividerText {
     padding: 0 var(--spacing-sm);
-    color: var(--color-text-secondary);
+    color: var(--auth-form-muted);
     font-size: 0.875rem;
     font-weight: 500;
   }
@@ -346,7 +371,7 @@
   }
   
   .registerText {
-    color: var(--color-text-secondary);
+    color: var(--auth-form-muted);
     font-size: 0.875rem;
     margin-right: var(--spacing-xs);
   }
@@ -354,7 +379,7 @@
   .registerLinkText {
     background: none;
     border: none;
-    color: var(--color-primary);
+    color: var(--auth-link);
     font-size: 0.875rem;
     font-weight: 600;
     cursor: pointer;
@@ -364,20 +389,19 @@
   }
   
   .registerLinkText:hover {
-    color: var(--color-primary-hover);
+    color: var(--auth-link-hover);
   }
   
   .registerLinkText:focus {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--auth-focus);
     outline-offset: 2px;
     border-radius: 4px;
   }
   
   .legalLinks {
     text-align: center;
-    font-size: 0.75rem;
-    color: var(--color-text-secondary);
-    opacity: 0.8;
+    font-size: 0.8125rem;
+    color: var(--auth-form-muted);
   }
   
   .legalLinkText {
@@ -396,7 +420,7 @@
   }
   
   .legalLinkText:focus {
-    outline: 1px solid var(--color-primary);
+    outline: 2px solid var(--auth-focus);
     outline-offset: 2px;
     border-radius: 2px;
   }
@@ -464,7 +488,7 @@
     
     .input {
       font-size: 0.9rem;
-      padding: 12px 12px 12px 40px;
+      padding: 12px 44px 12px 40px;
     }
     
     .inputIcon {
@@ -479,53 +503,6 @@
     .button {
       padding: 14px var(--spacing-md);
       font-size: 0.95rem;
-    }
-  }
-  
-  /* Dark mode support */
-  @media (prefers-color-scheme: dark) {
-    .form {
-      background: rgba(26, 26, 26, 0.95);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-    
-    .title {
-      color: var(--color-text-primary);
-    }
-    
-    .subtitle {
-      color: var(--color-text-secondary);
-    }
-    
-    .inputLabel {
-      color: var(--color-text-primary);
-    }
-    
-    .input {
-      background: var(--color-background-light);
-      border-color: var(--color-border);
-      color: var(--color-text-primary);
-    }
-    
-    .input:focus {
-      border-color: var(--color-primary);
-      box-shadow: 0 0 0 3px rgba(119, 42, 220, 0.2);
-    }
-    
-    .dividerLine {
-      background: var(--color-border);
-    }
-    
-    .dividerText {
-      color: var(--color-text-secondary);
-    }
-    
-    .registerText {
-      color: var(--color-text-secondary);
-    }
-    
-    .legalLinks {
-      color: var(--color-text-secondary);
     }
   }
   

@@ -1,9 +1,11 @@
 "use client";
-import React, { useEffect } from 'react';
+import React, { ReactNode, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { FaCheckCircle, FaClock, FaListAlt, FaRedoAlt, FaSmile, FaThumbsUp, FaTimesCircle, FaTrophy } from 'react-icons/fa';
 import { useQuiz } from '@/hooks/useQuiz';
 import { useAuth } from '@/contexts/authContext';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
+import { AppShell } from '@/components/AppShell';
 import { StorageService } from '@/services/storageService';
 import { formatTime } from '@/utils/timeUtils';
 import styles from './end.module.css';
@@ -11,7 +13,9 @@ import styles from './end.module.css';
 export default function EndPage() {
   return (
     <ProtectedRoute>
-      <EndContent />
+      <AppShell>
+        <EndContent />
+      </AppShell>
     </ProtectedRoute>
   );
 }
@@ -29,10 +33,10 @@ function EndContent() {
   
   // Get performance level and message
   const getPerformanceData = () => {
-    if (percentage >= 90) return { level: 'Excelente', emoji: '🎉', color: '#4caf50', message: 'Parabéns! Performance excepcional!' };
-    if (percentage >= 70) return { level: 'Muito Bom', emoji: '👏', color: '#2196f3', message: 'Ótimo trabalho! Continue assim!' };
-    if (percentage >= 50) return { level: 'Bom', emoji: '👍', color: '#ff9800', message: 'Bom resultado! Pode melhorar ainda mais!' };
-    return { level: 'Precisa Melhorar', emoji: '💪', color: '#f44336', message: 'Não desista! A prática faz a perfeição!' };
+    if (percentage >= 90) return { level: 'Excelente', icon: <FaTrophy />, color: '#15803d', message: 'Parabéns! Performance excepcional!' };
+    if (percentage >= 70) return { level: 'Muito Bom', icon: <FaThumbsUp />, color: '#1d4ed8', message: 'Ótimo trabalho! Continue assim!' };
+    if (percentage >= 50) return { level: 'Bom', icon: <FaSmile />, color: '#b45309', message: 'Bom resultado! Pode melhorar ainda mais!' };
+    return { level: 'Precisa Melhorar', icon: <FaRedoAlt />, color: '#b91c1c', message: 'Não desista! A prática faz a perfeição!' };
   };
 
   const performanceData = getPerformanceData();
@@ -72,9 +76,19 @@ function EndContent() {
     router.push('/stats');
   }
 
+  async function handleReviewAnswers() {
+    if (!state.id) return;
+
+    if (user?.id) {
+      await StorageService.saveQuiz(user.id, state);
+    }
+
+    router.push(`/quiz-details?id=${encodeURIComponent(state.id)}`);
+  }
+
   if (totalQuestions === 0) {
     return (
-      <div className={styles.container}>
+      <main id="conteudo" className={styles.container}>
         <div className={styles.content}>
           <div className={styles.header}>
             <h1 className={styles.title}>Nenhum simulado finalizado</h1>
@@ -88,16 +102,16 @@ function EndContent() {
             </button>
           </div>
         </div>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className={styles.container}>
+    <main id="conteudo" className={styles.container}>
       <div className={styles.content}>
         {/* Header Section */}
         <div className={styles.header}>
-          <span className={styles.emoji}>{performanceData.emoji}</span>
+          <span className={styles.emoji} aria-hidden="true">{performanceData.icon}</span>
           <h1 className={styles.title}>Simulado Finalizado!</h1>
           <div className={styles.performanceBadge} style={{ backgroundColor: performanceData.color }}>
             <span className={styles.performanceText}>{performanceData.level}</span>
@@ -115,16 +129,19 @@ function EndContent() {
 
         {/* Stats Grid */}
         <div className={styles.statsGrid}>
-          <StatCard label="Questões" value={totalQuestions} icon="📝" />
-          <StatCard label="Acertos" value={correctAnswers} icon="✅" />
-          <StatCard label="Erros" value={wrongAnswers} icon="❌" />
-          <StatCard label="Tempo" value={formatTime(state.elapsedTime)} icon="⏱️" />
+          <StatCard label="Questões" value={totalQuestions} icon={<FaListAlt />} />
+          <StatCard label="Acertos" value={correctAnswers} icon={<FaCheckCircle />} />
+          <StatCard label="Erros" value={wrongAnswers} icon={<FaTimesCircle />} />
+          <StatCard label="Tempo" value={formatTime(state.elapsedTime)} icon={<FaClock />} />
         </div>
 
         {/* Action Buttons */}
         <div className={styles.actionButtons}>
           <button className={styles.primaryButton} onClick={handleNewGame} type="button">
             Novo Simulado
+          </button>
+          <button className={styles.secondaryButton} onClick={handleReviewAnswers} type="button">
+            Revisar respostas
           </button>
           <button className={styles.secondaryButton} onClick={handleViewStats} type="button">
             Ver Estatísticas
@@ -134,14 +151,14 @@ function EndContent() {
           </button>
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 
-function StatCard({ label, value, icon }: { label: string; value: string | number; icon: string }) {
+function StatCard({ label, value, icon }: { label: string; value: string | number; icon: ReactNode }) {
   return (
     <div className={styles.statCard}>
-      <span className={styles.statIcon}>{icon}</span>
+      <span className={styles.statIcon} aria-hidden="true">{icon}</span>
       <span className={styles.statValue}>{value}</span>
       <span className={styles.statLabel}>{label}</span>
     </div>

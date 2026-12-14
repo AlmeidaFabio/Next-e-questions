@@ -18,6 +18,7 @@ export default function QuestionPage() {
   const router = useRouter();
   const [isChecking, setIsChecking] = useState(false);
   const [showEmptyState, setShowEmptyState] = useState(false);
+  const [answerError, setAnswerError] = useState("");
   const displayTime = formatTime(state.elapsedTime);
 
   // Memoized calculations
@@ -97,6 +98,7 @@ export default function QuestionPage() {
     }
 
     setIsChecking(true);
+    setAnswerError("");
 
     try {
       const token = await authService.getToken();
@@ -125,7 +127,7 @@ export default function QuestionPage() {
         return;
       }
 
-      alert("Não foi possível validar sua resposta. Verifique sua conexão e tente novamente.");
+      setAnswerError("Não foi possível validar sua resposta. Verifique sua conexão e tente novamente.");
     } finally {
       setIsChecking(false);
     }
@@ -140,7 +142,7 @@ export default function QuestionPage() {
   if (!quizData.currentQuestion) {
     return (
       <ProtectedRoute>
-        <div className={styles.loadingContainer}>
+        <main id="conteudo" className={styles.loadingContainer}>
           <div className={styles.loadingCard}>
             {showEmptyState ? (
               <>
@@ -157,14 +159,14 @@ export default function QuestionPage() {
               <span className={styles.loadingText}>Carregando questão...</span>
             )}
           </div>
-        </div>
+        </main>
       </ProtectedRoute>
     );
   }
 
   return (
     <ProtectedRoute>
-      <div className={styles.container}>
+      <main id="conteudo" className={styles.container}>
         {/* Header com progresso */}
         <div className={styles.header}>
           <div className={styles.headerGradient}>
@@ -173,7 +175,14 @@ export default function QuestionPage() {
                 <span className={styles.progressText}>
                   {state.currentQuestionIndex + 1} de {quizData.totalQuestions}
                 </span>
-                <div className={styles.progressBarContainer}>
+                <div
+                  className={styles.progressBarContainer}
+                  role="progressbar"
+                  aria-label="Questões respondidas"
+                  aria-valuemin={0}
+                  aria-valuemax={quizData.totalQuestions}
+                  aria-valuenow={quizData.answeredQuestions}
+                >
                   <div 
                     className={styles.progressBar} 
                     style={{ width: `${quizData.progressPercentage}%` }} 
@@ -217,6 +226,10 @@ export default function QuestionPage() {
             explanation={quizData.currentResult?.explanation ?? quizData.currentQuestion.explanation ?? ""}
           />
 
+          {answerError && (
+            <p className={styles.errorMessage} role="alert">{answerError}</p>
+          )}
+
           {/* Navegação entre questões */}
           <div className={styles.navigationButtons}>
             <button
@@ -250,7 +263,7 @@ export default function QuestionPage() {
             )}
           </div>
         </div>
-      </div>
+      </main>
     </ProtectedRoute>
   );
 }

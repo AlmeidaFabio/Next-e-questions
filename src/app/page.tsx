@@ -17,10 +17,10 @@ export default function HomePage() {
 
   return (
     <div className={`${styles.container} ${styles[theme]}`}>
-      <div className={styles.backgroundGradient}>
-        {/* Botão de alternância de tema */}
+      <div className={styles.themeCorner}>
         <ThemeToggle />
-
+      </div>
+      <main id="conteudo" className={styles.backgroundGradient}>
         {/* Título principal */}
         <h1 className={styles.siteTitle}>
           Edital em Questão
@@ -75,7 +75,7 @@ export default function HomePage() {
             </div>
           </button>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

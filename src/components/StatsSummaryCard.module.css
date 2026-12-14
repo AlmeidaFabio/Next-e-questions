@@ -4,7 +4,7 @@
   align-items: center;
   gap: 24px;
   width: 100%;
-  max-width: 420px;
+  max-width: var(--quiz-builder-width);
   margin: 0 auto;
   background: rgba(255, 255, 255, 0.08);
   border-radius: 20px;
@@ -103,6 +103,26 @@
   width: 100%;
 }
 
+.statEditButton {
+  flex: 0 0 auto;
+  margin-left: 8px;
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 999px;
+  background: transparent;
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.statEditButton:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.8);
+}
+
 .statInfo {
   display: flex;
   flex-direction: row;
@@ -174,7 +194,7 @@
   font-size: 1.18rem;
   font-weight: 700;
   color: #fff;
-  background: linear-gradient(135deg, #7b6cf6 0%, #7356bf 100%);
+  background: var(--gradient-button);
   box-shadow: 0 4px 24px rgba(123, 108, 246, 0.18), 0 1.5px 4px rgba(60, 40, 120, 0.10);
   cursor: pointer;
   transition:
@@ -213,7 +233,7 @@
 .editButton:hover,
 .actionButton:focus-visible,
 .editButton:focus-visible {
-  background: linear-gradient(135deg, #7356bf 0%, #7b6cf6 100%);
+  background: var(--gradient-button);
   box-shadow: 0 8px 32px rgba(123, 108, 246, 0.22), 0 2px 8px rgba(60, 40, 120, 0.12);
   transform: translateY(-2px) scale(1.02);
 }

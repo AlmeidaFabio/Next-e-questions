@@ -139,11 +139,11 @@
 /* Botão primário */
 .primaryButton {
   composes: buttonBase;
-  background: linear-gradient(135deg, var(--color-success), #16a34a);
+  background: linear-gradient(135deg, #15803d, #166534);
 }
 
 .primaryButton:hover {
-  background: linear-gradient(135deg, #16a34a, #15803d);
+  background: linear-gradient(135deg, #166534, #14532d);
 }
 
 /* Botão secundário */

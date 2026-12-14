@@ -1,10 +1,8 @@
 .header {
-  position: fixed;
+  position: sticky;
   top: 0;
-  left: 0;
-  right: 0;
   z-index: 50;
-  background: transparent;
+  background: var(--gradient-primary);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
@@ -62,17 +60,15 @@
   position: relative;
   flex: 0 0 auto;
   min-width: 0;
+  text-decoration: none;
 }
 
 .title {
   font-size: 1.1rem;
   font-weight: 800;
   letter-spacing: -0.025em;
-  background: linear-gradient(135deg, #f1f1f1 0%, #ddf070 50%, #f1f1f1 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  text-shadow: 0 2px 8px rgba(0, 0, 0.1, 0.3);
+  color: var(--color-text-primary);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -115,10 +111,7 @@
   font-size: 1rem;
   font-weight: 600;
   text-align: center;
-  background: linear-gradient(135deg, #f1f1f1 0%, #ddf070 50%, #f1f1f1 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--color-text-primary);
   letter-spacing: -0.01em;
   white-space: nowrap;
   overflow: hidden;
@@ -146,6 +139,10 @@
 }
 
 .navButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
   padding: 0.5rem 0.75rem;
   border-radius: 8px;
   font-size: 0.75rem;
@@ -160,6 +157,7 @@
   overflow: hidden;
   white-space: nowrap;
   min-width: 0;
+  text-decoration: none;
 }
 
 @media (min-width: 480px) {
@@ -201,20 +199,26 @@
 }
 
 .navButton:hover {
-  color: #111827;
-  background: rgba(255, 255, 255, 0.2);
-  border-color: rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.4);
   transform: translateY(-1px);
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+.navButton[aria-current="page"] {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.55);
 }
 
 .navButton:active {
   transform: translateY(0);
 }
 
-.navButton:focus {
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+.navButton:focus-visible {
+  outline: 3px solid #fde047;
+  outline-offset: 3px;
+  box-shadow: none;
 }
 
 /* Melhorias específicas para telas muito pequenas */

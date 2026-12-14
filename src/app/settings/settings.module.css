@@ -3,7 +3,6 @@
   width: 100%;
   background: var(--gradient-primary);
   background-size: 200% 200%;
-  animation: gradientShift 8s ease infinite;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -86,6 +85,19 @@
   align-items: center;
   transition: box-shadow 0.2s;
 }
+
+.settingButton {
+  width: 100%;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.settingButton:hover,
+.settingButton:focus-visible {
+  background: rgba(255, 255, 255, 0.12);
+}
 .settingItemContent {
   display: flex;
   align-items: center;
@@ -112,7 +124,7 @@
   margin-bottom: 2px;
 }
 .dangerTitle {
-  color: var(--color-error);
+  color: #fecaca;
 }
 .settingSubtitle {
   font-size: 0.98rem;
@@ -143,6 +155,25 @@
   font-weight: bold;
   opacity: 0.7;
   color: var(--color-text-secondary);
+}
+
+.statusMessage {
+  width: 100%;
+  max-width: 600px;
+  margin: -12px auto 24px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(134, 239, 172, 0.55);
+  background: rgba(21, 128, 61, 0.3);
+  color: #ffffff;
+  font-weight: 600;
+  text-align: center;
+}
+
+.statusError {
+  border-color: #fca5a5;
+  background: rgba(185, 28, 28, 0.35);
+  color: #fee2e2;
 }
 
 @media (max-width: 700px) {

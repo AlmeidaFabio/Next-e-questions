@@ -4,7 +4,7 @@
   align-items: center;
   gap: 24px;
   width: 100%;
-  max-width: 420px;
+  max-width: var(--quiz-builder-width);
   margin: 0 auto;
   background: rgba(255, 255, 255, 0.08);
   border-radius: 20px;
@@ -24,7 +24,7 @@
 }
 
 .searchInput {
-  background: rgba(255,255,255,0.13);
+  background: rgba(255,255,255,0.1);
   border-radius: 12px;
   padding: 12px;
   font-size: 1rem;
@@ -36,7 +36,17 @@
   transition: border-color 0.2s;
 }
 .searchInput:focus {
-  border-color: #7b6cf6;
+  border-color: #ffffff;
+}
+
+.searchInput:focus-visible {
+  outline: 3px solid var(--color-focus-outline);
+  outline-offset: 2px;
+}
+
+.searchInput::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 1;
 }
 
 .scrollContainer {
@@ -51,6 +61,14 @@
   background: rgba(255,255,255,0.04);
   scrollbar-width: thin;
   scrollbar-color: rgba(255,255,255,0.25) rgba(255,255,255,0.08);
+}
+
+@media (min-width: 700px) {
+  .scrollContainer {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
 }
 .scrollContainer::-webkit-scrollbar {
   width: 6px;
@@ -85,13 +103,15 @@
 }
 
 .subjectCardSelected {
-  background: linear-gradient(135deg, #7b6cf6 0%, #7356bf 100%);
+  background: var(--gradient-button);
   color: #fff;
   box-shadow: 0 6px 24px rgba(123, 108, 246, 0.18);
 }
 
-.selectedGradient {
-  background: none;
+.subjectCardSelected:hover,
+.subjectCardSelected:focus-visible {
+  background: var(--gradient-button);
+  color: #fff;
 }
 
 .cardContent {
@@ -146,11 +166,11 @@
   margin-left: 8px;
 }
 .subjectCardSelected .checkContainer {
-  background: rgba(255,255,255,0.32);
+  background: #ffffff;
 }
 .checkIcon {
   font-size: 15px;
-  color: #fff;
+  color: #3b0764;
   font-weight: bold;
 }
 
@@ -165,7 +185,7 @@
   width: 100%;
   max-width: 320px;
   border: none;
-  background: linear-gradient(135deg, #7b6cf6 0%, #7356bf 100%);
+  background: var(--gradient-button);
   color: #fff;
   font-weight: 600;
   font-size: 1.1rem;
@@ -181,7 +201,7 @@
 }
 .actionButton:hover,
 .actionButton:focus-visible {
-  background: linear-gradient(135deg, #7356bf 0%, #7b6cf6 100%);
+  background: var(--gradient-button);
   box-shadow: 0 8px 32px rgba(123, 108, 246, 0.18);
   transform: translateY(-2px) scale(1.03);
 }
@@ -201,20 +221,134 @@
   font-size: 1.1rem;
 }
 
-.backButton {
-  margin-top: 16px;
-  padding: 10px 24px;
-  background: var(--color-primary, #0070f3);
-  color: #fff;
-  border: none;
-  border-radius: 6px;
+.actionsRow {
+  width: 100%;
+  max-width: 520px;
+  margin: 18px auto 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 12px;
+}
+
+.actionsRow .actionButton,
+.actionsRow .backActionButton {
+  flex: 1 1 0;
+  width: auto;
+  max-width: none;
+  min-height: 48px;
+  margin-top: 0;
+}
+
+.backActionButton {
+  padding: 12px 16px;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  border-radius: 24px;
+  background: transparent;
+  color: #ffffff;
   font-size: 1rem;
+  font-weight: 600;
   cursor: pointer;
   transition: background 0.2s;
 }
 
+.backActionButton:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.backButton {
+  margin-top: 16px;
+  padding: 10px 20px;
+  background: transparent;
+  color: #fff;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
 .backButton:hover {
-  background: var(--color-secondary, #005bb5);
+  background: rgba(255, 255, 255, 0.12);
+  border-color: #ffffff;
+}
+
+.loadingContainer,
+.errorContainer {
+  width: 100%;
+  max-width: var(--quiz-builder-width);
+  margin: 0 auto;
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  border-radius: 20px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--color-text-primary);
+}
+
+.loadingSpinner {
+  width: 30px;
+  height: 30px;
+  border: 3px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+.loadingText {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.errorIcon {
+  font-size: 2rem;
+  color: #fecaca;
+}
+
+.errorTitle {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.errorText {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+.errorActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.errorActions .retryButton,
+.errorActions .backButton {
+  margin-top: 0;
+}
+
+.retryButton {
+  margin-top: 16px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 999px;
+  background: var(--gradient-button);
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
 
 @media (max-width: 600px) {

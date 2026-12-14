@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from 'next/font/google'
 import { AuthProvider } from '@/contexts/authContext'
 import { QuizProvider } from '@/contexts/quizContext'
 import { ThemeProvider } from '@/contexts/themeContext'
+import RouteTitle from '@/components/RouteTitle'
 import './globals.css'
 
 const geistSans = Geist({
@@ -38,7 +39,7 @@ export default function RootLayout ({
   children: React.ReactNode
 }>) {
   return (
-    <html lang='pt-BR' suppressHydrationWarning>
+    <html lang='pt-BR' suppressHydrationWarning data-scroll-behavior='smooth'>
       <head>
         <meta name='color-scheme' content='light dark' />
         <link rel='icon' href='/favicon.svg' type='image/svg+xml' />
@@ -47,6 +48,8 @@ export default function RootLayout ({
         suppressHydrationWarning
         className={`${geistSans.variable} ${geistMono.variable}`}
       >
+        <a className='skip-link' href='#conteudo'>Pular para o conteúdo</a>
+        <RouteTitle />
         <ThemeProvider>
           <AuthProvider>
             <QuizProvider>{children}</QuizProvider>

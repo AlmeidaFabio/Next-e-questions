@@ -1,9 +1,10 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useQuiz } from "@/hooks/useQuiz";
 import { useRouter } from "next/navigation";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
-import { Header } from "@/components/Header";
+import { AppShell } from "@/components/AppShell";
+import { QuizStepProgress } from "@/components/QuizStepProgress";
 import EditalSelector from "@/components/EditalSelector";
 import SubjectSelector from "@/components/SubjectSelector";
 import QuestionNumberSelector from "@/components/QuestionNumberSelector";
@@ -22,26 +23,31 @@ export default function StartPage() {
 
   const [editais, setEditais] = useState<Edital[]>([]);
   const [selectedEdital, setSelectedEdital] = useState<Edital | null | undefined>(undefined);
-  const [editalSubjects, setEditalSubjects] = useState<string[]>([]);
+  const [editaisLoading, setEditaisLoading] = useState(true);
+  const [editaisError, setEditaisError] = useState("");
   const [selectedSubjects, setSelectedSubjects] = useState<string[]>([]);
   const [numberOfQuestions, setNumberOfQuestions] = useState<number>(10);
   const [step, setStep] = useState<number>(1);
   const [isLoading, setIsLoading] = useState(false);
   const [loadError, setLoadError] = useState("");
 
-  useEffect(() => {
-    editalService.fetchAll().then(setEditais).catch(console.error);
+  const loadEditais = useCallback(async () => {
+    setEditaisLoading(true);
+    setEditaisError("");
+
+    try {
+      const loadedEditais = await editalService.fetchAll();
+      setEditais(loadedEditais);
+    } catch {
+      setEditaisError("Não foi possível carregar os editais. Verifique sua conexão e tente novamente.");
+    } finally {
+      setEditaisLoading(false);
+    }
   }, []);
 
   useEffect(() => {
-    if (selectedEdital) {
-      editalService.fetchSubjects(selectedEdital.id)
-        .then(setEditalSubjects)
-        .catch(() => setEditalSubjects([]));
-    } else {
-      setEditalSubjects([]);
-    }
-  }, [selectedEdital]);
+    void loadEditais();
+  }, [loadEditais]);
 
   const handleStartQuiz = async () => {
     setIsLoading(true);
@@ -80,33 +86,62 @@ export default function StartPage() {
     }
   };
 
+  const handleSelectEdital = (edital: Edital | null) => {
+    const previousEditalId = selectedEdital?.id ?? null;
+    const nextEditalId = edital?.id ?? null;
+
+    if (previousEditalId !== nextEditalId) {
+      setSelectedSubjects([]);
+    }
+
+    setSelectedEdital(edital);
+    setLoadError("");
+  };
+
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
-        <Header />
-        <div className={`${styles.container} pt-16`}>
+      <AppShell>
+        <main id="conteudo" className={styles.container}>
           <div className={styles.backgroundGradient}>
             <div className={styles.header}>
-              <p className={styles.subtitle}>
+              <h1 className={styles.pageTitle}>
                 Monte seu Simulado
-              </p>
+              </h1>
             </div>
+            <QuizStepProgress currentStep={step} />
             <div className={styles.buttonSection}>
               {step === 1 && (
-                <EditalSelector
-                  editais={editais}
-                  selectedEdital={selectedEdital}
-                  onSelectEdital={setSelectedEdital}
-                  onConclude={() => setStep(2)}
-                />
+                editaisLoading ? (
+                  <div className={styles.selectionState} role="status" aria-live="polite">
+                    Carregando editais...
+                  </div>
+                ) : editaisError ? (
+                  <div className={styles.selectionState} role="alert">
+                    <p>{editaisError}</p>
+                    <button className={styles.retryButton} onClick={() => void loadEditais()} type="button">
+                      Tentar novamente
+                    </button>
+                  </div>
+                ) : (
+                  <EditalSelector
+                    editais={editais}
+                    selectedEdital={selectedEdital}
+                    onSelectEdital={handleSelectEdital}
+                    onConclude={() => setStep(2)}
+                  />
+                )
               )}
               
               {step === 2 && (
                 <SubjectSelector
                   selectedSubjects={selectedSubjects}
                   onSubjectsChange={setSelectedSubjects}
-                  subjects={selectedEdital ? editalSubjects : undefined}
+                  editalId={selectedEdital?.id ?? null}
                   onConclude={() => setStep(3)}
+                  onBack={() => {
+                    setLoadError("");
+                    setStep(1);
+                  }}
                 />
               )}
               
@@ -116,6 +151,10 @@ export default function StartPage() {
                   setNumberOfQuestions={setNumberOfQuestions}
                   options={QUESTION_OPTIONS}
                   onConclude={() => setStep(4)}
+                  onBack={() => {
+                    setLoadError("");
+                    setStep(2);
+                  }}
                 />
               )}
               
@@ -127,9 +166,21 @@ export default function StartPage() {
                   isLoading={isLoading}
                   error={loadError}
                   onStart={handleStartQuiz}
-                  onEdit={() => {
+                  onBack={() => {
+                    setLoadError("");
+                    setStep(3);
+                  }}
+                  onEditEdital={() => {
                     setLoadError("");
                     setStep(1);
+                  }}
+                  onEditSubjects={() => {
+                    setLoadError("");
+                    setStep(2);
+                  }}
+                  onEditQuestions={() => {
+                    setLoadError("");
+                    setStep(3);
                   }}
                 />
               )}
@@ -141,8 +192,8 @@ export default function StartPage() {
               </div>
             </div>
           </div>
-        </div>
-      </div>
+        </main>
+      </AppShell>
     </ProtectedRoute>
   );
 }

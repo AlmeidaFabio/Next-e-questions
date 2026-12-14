@@ -3,8 +3,11 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/authContext';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
+import { AppShell } from '@/components/AppShell';
 import { StorageService } from '@/services/storageService';
 import { UserStats } from '@/types/Storage';
+import { formatDuration } from '@/utils/timeUtils';
+import { FaBullseye, FaChartBar, FaClock, FaListAlt } from 'react-icons/fa';
 
 import styles from './stats.module.css';
 
@@ -41,19 +44,22 @@ export default function StatsPage() {
   if (isLoading) {
     return (
       <ProtectedRoute>
-        <div className={styles.container}>
+        <AppShell>
+          <main id="conteudo" className={styles.container}>
           <div className={styles.loadingContainer}>
             <div className={styles.loadingSpinner}></div>
             <p className={styles.loadingText}>Carregando estatísticas...</p>
           </div>
-        </div>
+          </main>
+        </AppShell>
       </ProtectedRoute>
     );
   }
 
   return (
     <ProtectedRoute>
-      <div className={styles.container}>
+      <AppShell>
+        <main id="conteudo" className={styles.container}>
         <div className={styles.content}>
           <div className={styles.header}>
             <button 
@@ -68,26 +74,26 @@ export default function StatsPage() {
 
           <div className={styles.statsGrid}>
             <div className={styles.statCard}>
-              <span className={styles.statIcon}>📊</span>
+              <span className={styles.statIcon} aria-hidden="true"><FaChartBar /></span>
               <span className={styles.statValue}>{stats.totalQuizzes}</span>
               <span className={styles.statLabel}>Simulados</span>
             </div>
             
             <div className={styles.statCard}>
-              <span className={styles.statIcon}>📝</span>
+              <span className={styles.statIcon} aria-hidden="true"><FaListAlt /></span>
               <span className={styles.statValue}>{stats.totalQuestions}</span>
               <span className={styles.statLabel}>Questões</span>
             </div>
             
             <div className={styles.statCard}>
-              <span className={styles.statIcon}>✅</span>
+              <span className={styles.statIcon} aria-hidden="true"><FaBullseye /></span>
               <span className={styles.statValue}>{stats.averageScore}%</span>
               <span className={styles.statLabel}>Média</span>
             </div>
             
             <div className={styles.statCard}>
-              <span className={styles.statIcon}>⏱️</span>
-              <span className={styles.statValue}>{Math.floor(stats.totalTimeSpent / 3600000)}h</span>
+              <span className={styles.statIcon} aria-hidden="true"><FaClock /></span>
+              <span className={styles.statValue}>{formatDuration(stats.totalTimeSpent)}</span>
               <span className={styles.statLabel}>Tempo</span>
             </div>
           </div>
@@ -115,7 +121,8 @@ export default function StatsPage() {
             </div>
           )}
         </div>
-      </div>
+        </main>
+      </AppShell>
     </ProtectedRoute>
   );
 } 

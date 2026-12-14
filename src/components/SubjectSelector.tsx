@@ -1,57 +1,75 @@
 import React, { useState, useEffect } from "react";
+import type { IconType } from "react-icons";
+import { FaBalanceScale, FaBookOpen, FaCalculator, FaFlask, FaGlobeAmericas, FaLandmark, FaSearch, FaTimesCircle } from "react-icons/fa";
 import styles from "./SubjectSelector.module.css";
 import questionService from "@/services/questionService";
+import editalService from "@/services/editalService";
 
 interface SubjectSelectorProps {
   selectedSubjects: string[];
   onSubjectsChange: (subjects: string[]) => void;
-  subjects?: string[];
+  editalId?: number | null;
   onConclude?: () => void;
+  onBack?: () => void;
 }
 
-const subjectIcons: Record<string, string> = {
-  Português: "📖",
-  Matemática: "📐",
-  Direito: "⚖️",
-  História: "📜",
-  Geografia: "🌍",
-  Química: "🧪",
+const subjectIcons: Record<string, IconType> = {
+  Português: FaBookOpen,
+  Matemática: FaCalculator,
+  Direito: FaBalanceScale,
+  História: FaLandmark,
+  Geografia: FaGlobeAmericas,
+  Química: FaFlask,
 };
 
 export default function SubjectSelector({
   selectedSubjects,
   onSubjectsChange,
-  subjects: propSubjects,
+  editalId,
   onConclude,
+  onBack,
 }: SubjectSelectorProps) {
-  const [subjects, setSubjects] = useState<string[]>(propSubjects || []);
-  const [isLoading, setIsLoading] = useState(!propSubjects);
+  const [subjects, setSubjects] = useState<string[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
   const [search, setSearch] = useState("");
 
   useEffect(() => {
-    if (propSubjects) {
-      setSubjects(propSubjects);
-      setIsLoading(false);
-    } else {
-      setIsLoading(true);
-      const loadSubjects = async () => {
-        try {
-          const loadedSubjects = await questionService.fetchSubjects();
-          const sortedSubjects = loadedSubjects.sort((a, b) => {
-            const subjectA = a || "Assunto não definido";
-            const subjectB = b || "Assunto não definido";
-            return subjectA.localeCompare(subjectB, "pt-BR");
-          });
-          setSubjects(sortedSubjects);
-        } catch {
-          // erro silencioso
-        } finally {
-          setIsLoading(false);
-        }
-      };
-      loadSubjects();
-    }
-  }, [propSubjects]);
+    let cancelled = false;
+
+    setIsLoading(true);
+    setLoadError("");
+
+    const loadSubjects = async () => {
+      try {
+        const loadedSubjects = editalId
+          ? await editalService.fetchSubjects(editalId)
+          : await questionService.fetchSubjects();
+
+        if (cancelled) return;
+
+        const sortedSubjects = [...loadedSubjects].sort((a, b) => {
+          const subjectA = a || "Assunto não definido";
+          const subjectB = b || "Assunto não definido";
+          return subjectA.localeCompare(subjectB, "pt-BR");
+        });
+        setSubjects(sortedSubjects);
+      } catch {
+        if (cancelled) return;
+        setSubjects([]);
+        setLoadError("Não foi possível carregar os assuntos. Verifique sua conexão e tente novamente.");
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    };
+
+    loadSubjects();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [editalId, reloadKey]);
 
   const handleSubjectToggle = (subject: string) => {
     const newSelectedSubjects = selectedSubjects.includes(subject)
@@ -66,26 +84,37 @@ export default function SubjectSelector({
 
   if (isLoading) {
     return (
-      <div className={styles.loadingContainer}>
+      <div className={styles.loadingContainer} role="status" aria-live="polite">
         <span className={styles.loadingSpinner} />
         <span className={styles.loadingText}>Carregando assuntos...</span>
       </div>
     );
   }
 
-  if (subjects.length === 0) {
+  if (loadError || subjects.length === 0) {
     return (
-      <div className={styles.errorContainer}>
-        <span className={styles.errorIcon}>❌</span>
-        <span className={styles.errorTitle}>Ops! Algo deu errado. </span>
-        <span className={styles.errorText}>Nenhum assunto encontrado.</span>
-        <button
-          className={styles.backButton}
-          onClick={typeof window !== 'undefined' ? () => window.history.back() : undefined}
-          type="button"
-        >
-          Voltar
-        </button>
+      <div className={styles.errorContainer} role="alert">
+        <span className={styles.errorIcon} aria-hidden="true"><FaTimesCircle /></span>
+        <span className={styles.errorTitle}>
+          {loadError ? "Não foi possível carregar os assuntos" : "Nenhum assunto encontrado"}
+        </span>
+        <span className={styles.errorText}>
+          {loadError || "Não há assuntos disponíveis para os filtros escolhidos."}
+        </span>
+        <div className={styles.errorActions}>
+          <button
+            className={styles.retryButton}
+            onClick={() => setReloadKey(value => value + 1)}
+            type="button"
+          >
+            Tentar novamente
+          </button>
+          {onBack && (
+            <button className={styles.backButton} onClick={onBack} type="button">
+              Voltar
+            </button>
+          )}
+        </div>
       </div>
     );
   }
@@ -100,13 +129,14 @@ export default function SubjectSelector({
         className={styles.searchInput}
         value={search}
         onChange={e => setSearch(e.target.value)}
-        type="text"
+        type="search"
+        aria-label="Buscar assunto"
       />
       <div className={styles.scrollContainer}>
         {filteredSubjects.length > 0 ? (
           filteredSubjects.map((subject) => {
             const isSelected = selectedSubjects.includes(subject);
-            const icon = subjectIcons[subject] || "📚";
+            const SubjectIcon = subjectIcons[subject] ?? FaBookOpen;
             return (
               <button
                 key={subject}
@@ -116,16 +146,14 @@ export default function SubjectSelector({
                     : styles.subjectCard
                 }
                 onClick={() => handleSubjectToggle(subject)}
+                aria-pressed={isSelected}
                 type="button"
               >
-                <div
-                  className={isSelected ? styles.selectedGradient : undefined}
-                  style={isSelected ? { background: 'linear-gradient(90deg, var(--color-primary), var(--color-secondary))' } : {}}
-                >
+                <div>
                   <div className={styles.cardContent}>
                     <div className={styles.cardHeader}>
                       <div className={styles.subjectInfo}>
-                        <span className={styles.subjectIcon}>{icon}</span>
+                        <span className={styles.subjectIcon} aria-hidden="true"><SubjectIcon /></span>
                         <span className={isSelected ? `${styles.subjectTitle} ${styles.selectedText}` : styles.subjectTitle}>
                           {subject || "Assunto não definido"}
                         </span>
@@ -145,21 +173,30 @@ export default function SubjectSelector({
           })
         ) : (
           <div className={styles.noResultsContainer}>
-            <span className={styles.noResultsIcon}>🔍</span>
+            <span className={styles.noResultsIcon} aria-hidden="true"><FaSearch /></span>
             <span className={styles.noResultsText}>
               Nenhum assunto encontrado para &quot;{search}&quot;
             </span>
           </div>
         )}
       </div>
-      {selectedSubjects.length > 0 && onConclude && (
-        <button className={styles.actionButton} onClick={onConclude} type="button">
-          <span className={styles.buttonGradient}>
-            <span className={styles.actionButtonText}>
-              Continuar ({selectedSubjects.length} assunto{selectedSubjects.length > 1 ? "s" : ""})
-            </span>
-          </span>
-        </button>
+      {(onBack || (selectedSubjects.length > 0 && onConclude)) && (
+        <div className={styles.actionsRow}>
+          {onBack && (
+            <button className={styles.backActionButton} onClick={onBack} type="button">
+              Voltar
+            </button>
+          )}
+          {selectedSubjects.length > 0 && onConclude && (
+            <button className={styles.actionButton} onClick={onConclude} type="button">
+              <span className={styles.buttonGradient}>
+                <span className={styles.actionButtonText}>
+                  Continuar ({selectedSubjects.length} assunto{selectedSubjects.length > 1 ? "s" : ""})
+                </span>
+              </span>
+            </button>
+          )}
+        </div>
       )}
     </>
   );

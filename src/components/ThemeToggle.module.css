@@ -1,25 +1,23 @@
 .themeToggle {
-    position: fixed;
-    top: 20px;
-    right: 20px;
-    z-index: 1000;
+    position: static;
+    flex: 0 0 auto;
     background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.28);
     border-radius: 50%;
-    width: 48px;
-    height: 48px;
+    width: 44px;
+    height: 44px;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     transition: all var(--transition-normal);
     backdrop-filter: var(--backdrop-blur);
-    color: var(--color-text-primary);
+    color: #ffffff;
   }
   
   .themeToggle:hover {
     background: rgba(255, 255, 255, 0.2);
-    transform: scale(1.1);
+    transform: scale(1.05);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
   }
   
@@ -36,24 +34,6 @@
   }
   
   /* Responsividade */
-  @media (max-width: 768px) {
-    .themeToggle {
-      top: 16px;
-      right: 16px;
-      width: 44px;
-      height: 44px;
-    }
-  }
-  
-  @media (max-width: 480px) {
-    .themeToggle {
-      top: 12px;
-      right: 12px;
-      width: 40px;
-      height: 40px;
-    }
-  }
-  
   /* Redução de movimento para acessibilidade */
   @media (prefers-reduced-motion: reduce) {
     .themeToggle {

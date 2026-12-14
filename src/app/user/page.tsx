@@ -3,9 +3,12 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/authContext';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
+import { AppShell } from '@/components/AppShell';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { StorageService } from '@/services/storageService';
+import { formatDuration } from '@/utils/timeUtils';
+import { FaChartBar, FaCog, FaHistory, FaHourglassHalf, FaSignOutAlt } from 'react-icons/fa';
 import styles from './user.module.css';
-import { Header } from '@/components/Header';
 
 export default function UserPage() {
   const router = useRouter();
@@ -16,6 +19,7 @@ export default function UserPage() {
     averageScore: 0,
     totalTimeSpent: 0,
   });
+  const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
 
   useEffect(() => {
     const fetchStats = async () => {
@@ -36,7 +40,7 @@ export default function UserPage() {
       id: 'history',
       title: 'Histórico',
       subtitle: 'Visualize seus simulados anteriores',
-      icon: '📚',
+      icon: <FaHistory />,
       color: '#6366f1',
       onPress: () => router.push('/history'),
     },
@@ -44,7 +48,7 @@ export default function UserPage() {
       id: 'in-progress',
       title: 'Simulados em Andamento',
       subtitle: 'Continue simulados não finalizados',
-      icon: '⏳',
+      icon: <FaHourglassHalf />,
       color: '#f43f5e',
       onPress: () => router.push('/in-progress'),
     },
@@ -52,7 +56,7 @@ export default function UserPage() {
       id: 'stats',
       title: 'Estatísticas',
       subtitle: 'Acompanhe seu progresso',
-      icon: '📊',
+      icon: <FaChartBar />,
       color: '#10b981',
       onPress: () => router.push('/stats'),
     },
@@ -60,22 +64,23 @@ export default function UserPage() {
       id: 'settings',
       title: 'Configurações',
       subtitle: 'Preferências e gerenciamento',
-      icon: '⚙️',
+      icon: <FaCog />,
       color: '#f59e0b',
       onPress: () => router.push('/settings'),
     },
   ];
 
   const handleLogout = async () => {
+    setLogoutDialogOpen(false);
     await logout();
     router.push('/login');
   };
 
   return (
     <ProtectedRoute>
-      <div className={styles.backgroundGradient}>
-        <Header />
-        <div className={styles.container}>
+      <AppShell>
+        <div className={styles.backgroundGradient}>
+          <main id="conteudo" className={styles.container}>
           <div className={styles.content}>
             {/* Header */}
             <div className={styles.header}>
@@ -96,7 +101,7 @@ export default function UserPage() {
                 >
                   <div className={styles.menuItemGradient}>
                     <div className={styles.iconContainer} style={{ backgroundColor: item.color }}>
-                      <span className={styles.icon}>{item.icon}</span>
+                      <span className={styles.icon} aria-hidden="true">{item.icon}</span>
                     </div>
                     <div className={styles.menuItemContent}>
                       <h3 className={styles.menuItemTitle}>{item.title}</h3>
@@ -121,7 +126,7 @@ export default function UserPage() {
                   <span className={styles.quickStatLabel}>Média</span>
                 </div>
                 <div className={styles.quickStatItem}>
-                  <span className={styles.quickStatNumber}>{Math.floor(stats.totalTimeSpent / 3600000)}h</span>
+                  <span className={styles.quickStatNumber}>{formatDuration(stats.totalTimeSpent)}</span>
                   <span className={styles.quickStatLabel}>Tempo</span>
                 </div>
               </div>
@@ -130,17 +135,26 @@ export default function UserPage() {
             {/* Logout Button */}
             <button
               className={styles.logoutButton}
-              onClick={handleLogout}
+              onClick={() => setLogoutDialogOpen(true)}
               type="button"
             >
               <div className={styles.logoutGradient}>
-                <span className={styles.logoutIcon}>🚪</span>
+                <span className={styles.logoutIcon} aria-hidden="true"><FaSignOutAlt /></span>
                 <span className={styles.logoutText}>Sair da Conta</span>
               </div>
             </button>
           </div>
+          </main>
         </div>
-      </div>
+        <ConfirmDialog
+          open={logoutDialogOpen}
+          title="Sair da conta?"
+          message="Você precisará entrar novamente neste dispositivo."
+          confirmLabel="Sair"
+          onConfirm={handleLogout}
+          onCancel={() => setLogoutDialogOpen(false)}
+        />
+      </AppShell>
     </ProtectedRoute>
   );
 } 

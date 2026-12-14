@@ -28,66 +28,111 @@
   /* Blur */
   --backdrop-blur: blur(12px);
   --backdrop-blur-strong: blur(20px);
+
+  /* Largura compartilhada das etapas de montagem do simulado */
+  --quiz-builder-width: 760px;
 }
 
 /* Tema claro */
 [data-theme="light"] {
-  --background: #ffffff;
-  --foreground: #171717;
-  --color-primary: #772adc;
-  --color-primary-hover: #8e1a8a;
-  --color-secondary: #3a8dde;
+  --background: #fbf8ff;
+  --foreground: #1f1238;
+  --color-primary: #f5f3ff;
+  --color-primary-hover: #ffffff;
+  --color-secondary: #fae8ff;
   --color-background-dark: #f8f9fa;
   --color-background-light: #ffffff;
   --color-text-primary: #ffffff;
-  --color-text-secondary: #6c757d;
-  --color-border: #e9ecef;
+  --color-text-secondary: #f3e8ff;
+  --color-border: #d1d5db;
   --color-success: #4caf50;
-  --color-error: #f13f3ff4;
-  --color-text-muted: rgba(255, 255, 255, 0.8);
+  --color-error: #b91c1c;
+  --color-text-muted: rgba(255, 255, 255, 0.86);
   
   /* Gradientes específicos para tema claro */
-  --gradient-primary: linear-gradient(135deg, #a5b4fc 0%, #667eea 30%, #764ba2 70%, #330948 100%);
-  --gradient-button: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+  --gradient-primary: linear-gradient(135deg, #7430e0 0%, #6d28d9 35%, #6d28d9 70%, #5b21b6 100%);
+  --gradient-button: linear-gradient(135deg, #6d28d9 0%, #1d4ed8 100%);
   
   /* Cores específicas de texto */
   --title-color: #ffffff;
-  --subtitle-color: #e0e6ed;
+  --subtitle-color: #f3e8ff;
   
   /* Sombras específicas do tema claro */
   --shadow-primary: 0 12px 24px rgba(119, 42, 220, 0.3);
   --glass-bg: rgba(255, 255, 255, 0.1);
-  --glass-border: rgba(255, 255, 255, 0.2);
+  --glass-border: rgba(255, 255, 255, 0.3);
+
+  --color-focus-outline: #fde047;
+  --color-selection-bg: #6d28d9;
+
+  /* Superfícies claras dos formulários de autenticação */
+  --auth-form-bg: rgba(255, 255, 255, 0.97);
+  --auth-form-border: rgba(17, 24, 39, 0.08);
+  --auth-form-text: #111827;
+  --auth-form-muted: #4b5563;
+  --auth-input-bg: #ffffff;
+  --auth-input-text: #111827;
+  --auth-input-border: #6b7280;
+  --auth-form-placeholder: #6b7280;
+  --auth-divider: #d1d5db;
+  --auth-link: #6d28d9;
+  --auth-link-hover: #4c1d95;
+  --auth-error: #b91c1c;
+  --auth-error-bg: rgba(185, 28, 28, 0.08);
+  --auth-error-border: rgba(185, 28, 28, 0.28);
+  --auth-focus: #6d28d9;
+  --auth-focus-ring: rgba(109, 40, 217, 0.28);
 }
 
 /* Tema escuro */
 [data-theme="dark"] {
-  --background: #0a0a0a;
-  --foreground: #ededed;
-  --color-primary: #a855f7;
-  --color-primary-hover: #9333ea;
+  --background: #04020a;
+  --foreground: #f5f3ff;
+  --color-primary: #c4b5fd;
+  --color-primary-hover: #ddd6fe;
   --color-secondary: #06b6d4;
-  --color-background-dark: #1a1a1a;
-  --color-background-light: #2d2d2d;
+  --color-background-dark: #07040f;
+  --color-background-light: #1b102f;
   --color-text-primary: #ffffff;
-  --color-text-secondary: #b3b3b3;
+  --color-text-secondary: #c4b5e6;
   --color-border: #404040;
   --color-success: #22c55e;
-  --color-error: #ef4444;
+  --color-error: #f87171;
   --color-text-muted: rgba(255, 255, 255, 0.7);
   
   /* Gradientes específicos para tema escuro */
-  --gradient-primary: linear-gradient(135deg, #1e1b4b 0%, #312e81 30%, #4c1d95 70%, #581c87 100%);
-  --gradient-button: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+  --gradient-primary: linear-gradient(135deg, #09051a 0%, #150a2e 35%, #24104c 70%, #1b0b37 100%);
+  --gradient-button: linear-gradient(135deg, #7c3aed 0%, #0369a1 100%);
   
   /* Cores específicas de texto */
   --title-color: #ffffff;
-  --subtitle-color: #cbd5e1;
+  --subtitle-color: #c4b5e6;
   
   /* Sombras específicas do tema escuro */
   --shadow-primary: 0 12px 24px rgba(168, 85, 247, 0.4);
-  --glass-bg: rgba(255, 255, 255, 0.05);
-  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-bg: rgba(255, 255, 255, 0.04);
+  --glass-border: rgba(196, 181, 253, 0.16);
+
+  --color-focus-outline: #fde047;
+  --color-selection-bg: #6d28d9;
+
+  /* Superfícies escuras dos formulários de autenticação */
+  --auth-form-bg: rgba(9, 5, 20, 0.97);
+  --auth-form-border: rgba(196, 181, 253, 0.25);
+  --auth-form-text: #f8f5ff;
+  --auth-form-muted: #c4b5e6;
+  --auth-input-bg: #0e081d;
+  --auth-input-text: #f8f5ff;
+  --auth-input-border: #a78bfa;
+  --auth-form-placeholder: #b8a8d9;
+  --auth-divider: #4c3a69;
+  --auth-link: #c4b5fd;
+  --auth-link-hover: #ddd6fe;
+  --auth-error: #fca5a5;
+  --auth-error-bg: rgba(248, 113, 113, 0.12);
+  --auth-error-border: rgba(248, 113, 113, 0.35);
+  --auth-focus: #c4b5fd;
+  --auth-focus-ring: rgba(196, 181, 253, 0.3);
 }
 
 /* Estilos base */
@@ -101,7 +146,7 @@ body {
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -126,23 +171,50 @@ a {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+
 }
 
 /* Scroll suave */
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 /* Seleção de texto */
 ::selection {
-  background: var(--color-primary);
+  background: var(--color-selection-bg);
   color: var(--color-text-primary);
 }
 
 /* Focus styles for accessibility */
 :focus {
-  outline: 2px solid var(--color-primary);
+  outline: 3px solid var(--color-focus-outline);
   outline-offset: 2px;
+}
+
+/* Link de salto para o conteúdo principal */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 12px;
+  z-index: 9999;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #1d4ed8;
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+}
+
+.skip-link:focus {
+  top: 12px;
 }
 
 /* Estilo para elementos que devem ser escondidos visualmente mas acessíveis para leitores de tela */

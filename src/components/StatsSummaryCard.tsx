@@ -1,4 +1,5 @@
 import React from "react";
+import { FaBookOpen, FaClipboardList, FaListOl, FaPlay } from "react-icons/fa";
 import styles from "./StatsSummaryCard.module.css";
 import { Edital } from "@/types/Question";
 
@@ -9,7 +10,10 @@ interface StatsSummaryCardProps {
   isLoading: boolean;
   error?: string;
   onStart: () => void;
-  onEdit: () => void;
+  onBack: () => void;
+  onEditEdital: () => void;
+  onEditSubjects: () => void;
+  onEditQuestions: () => void;
 }
 
 export default function StatsSummaryCard({
@@ -19,7 +23,10 @@ export default function StatsSummaryCard({
   isLoading,
   error,
   onStart,
-  onEdit,
+  onBack,
+  onEditEdital,
+  onEditSubjects,
+  onEditQuestions,
 }: StatsSummaryCardProps) {
   // Função para formatar a exibição dos assuntos
   const formatSubjects = (subjects: string[]) => {
@@ -39,20 +46,26 @@ export default function StatsSummaryCard({
     {
       label: "Edital",
       value: selectedEdital === null ? "Todos os Editais" : selectedEdital?.title || "-",
-      icon: "📋",
-      isExpandable: false
+      icon: <FaClipboardList />,
+      isExpandable: false,
+      onEdit: onEditEdital,
+      editLabel: "editar edital",
     },
     {
       label: "Assunto(s)",
       value: subjectsText,
-      icon: "📚",
-      isExpandable: hasMultipleSubjects
+      icon: <FaBookOpen />,
+      isExpandable: hasMultipleSubjects,
+      onEdit: onEditSubjects,
+      editLabel: "editar assuntos",
     },
     {
       label: "Questões",
       value: numberOfQuestions.toString(),
-      icon: "📊",
-      isExpandable: false
+      icon: <FaListOl />,
+      isExpandable: false,
+      onEdit: onEditQuestions,
+      editLabel: "editar quantidade de questões",
     }
   ];
 
@@ -70,7 +83,7 @@ export default function StatsSummaryCard({
             <div className={styles.cardContent}>
               <div className={styles.cardHeader}>
                 <div className={`${styles.statInfo} ${!stat.isExpandable ? styles.centered : ''}`}>
-                  <span className={styles.statIcon}>{stat.icon}</span>
+                  <span className={styles.statIcon} aria-hidden="true">{stat.icon}</span>
                   <div className={styles.statTextContainer}>
                     <span className={styles.statLabel}>{stat.label}</span>
                     <span 
@@ -81,6 +94,14 @@ export default function StatsSummaryCard({
                     </span>
                   </div>
                 </div>
+                <button
+                  type="button"
+                  className={styles.statEditButton}
+                  onClick={stat.onEdit}
+                  aria-label={stat.editLabel}
+                >
+                  Editar
+                </button>
               </div>
             </div>
           </div>
@@ -107,17 +128,17 @@ export default function StatsSummaryCard({
             ) : (
               <span className={styles.buttonContent}>
                 <span className={styles.actionButtonText}>Iniciar Simulado</span>
-                <span className={styles.buttonIcon}>🚀</span>
+                <span className={styles.buttonIcon} aria-hidden="true"><FaPlay /></span>
               </span>
             )}
           </span>
         </button>
         <button
           className={styles.editButton}
-          onClick={onEdit}
+          onClick={onBack}
           type="button"
         >
-          <span className={styles.editButtonText}>Editar Configuração</span>
+          <span className={styles.editButtonText}>Voltar</span>
         </button>
       </div>
     </>

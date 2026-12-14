@@ -8,7 +8,7 @@ export default function TermsOfServiceScreen() {
   const router = useRouter();
 
   return (
-    <div className={styles.container}>
+    <main id="conteudo" className={styles.container}>
       <div className={styles.card}>
         <button onClick={() => router.back()} className={styles.backButton} type="button">
           ← Voltar
@@ -18,7 +18,6 @@ export default function TermsOfServiceScreen() {
           <div dangerouslySetInnerHTML={{ __html: termsOfServiceText }} />
         </div>
       </div>
-    </div>
+    </main>
   );
 }
-

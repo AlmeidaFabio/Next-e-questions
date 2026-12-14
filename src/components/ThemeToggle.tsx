@@ -9,6 +9,7 @@ const ThemeToggle = () => {
   
   return (
     <button
+      type="button"
       onClick={toggleTheme}
       className={styles.themeToggle}
       aria-label={`Mudar para tema ${theme === 'light' ? 'escuro' : 'claro'}`}
