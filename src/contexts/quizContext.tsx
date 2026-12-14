@@ -1,5 +1,5 @@
 "use client"
-import React, { createContext, Dispatch, ReactNode, useReducer, useEffect } from "react";
+import React, { createContext, Dispatch, ReactNode, useReducer, useEffect, useRef } from "react";
 import { QuizState } from "@/types/QuizState";
 import { QuizActions } from "@/types/QuizActions";
 import { initialState, quizReducer } from "../reducers/quizReducer";
@@ -23,44 +23,71 @@ export const QuizContext = createContext<ContextType>({
 export function QuizProvider({ children }: ProviderType) {
   const [state, dispatch] = useReducer(quizReducer, initialState);
   const { user } = useAuth();
+  const userId = user?.id;
+  const restoredUserIdRef = useRef<string | null>(null);
 
-  // Carregar progresso salvo ao iniciar (restaura o último simulado em andamento, se houver)
+  // Restaura o simulado do usuário atual e limpa o estado ao trocar de conta.
   useEffect(() => {
-    (async () => {
-      if (user?.id) {
-        const quizzes = await StorageService.loadCurrentQuizzes(user.id);
-        let quizToRestore = quizzes[0];
-        if (typeof window !== 'undefined') {
-          const selectedId = localStorage.getItem('current_inprogress_quiz_id');
-          if (selectedId) {
-            const found = quizzes.find(q => q.id === selectedId);
-            if (found) quizToRestore = found;
-            // Limpa o id após restaurar
-            localStorage.removeItem('current_inprogress_quiz_id');
-          }
-        }
-        if (quizToRestore && quizToRestore.questions && quizToRestore.questions.length > 0) {
-          dispatch({ type: "RESTORE_PROGRESS", payload: quizToRestore });
-        }
-      }
-    })();
-  }, [user]);
+    let cancelled = false;
+    restoredUserIdRef.current = null;
 
-  // Persistência automática
-  useEffect(() => {
-    const handlePersistence = async () => {
-      if (!user?.id) return;
-      // Salvar progresso se houver questões e id
-      if (state.questions.length > 0 && state.id) {
-        StorageService.saveCurrentQuiz(user.id, state);
+    const restore = async () => {
+      if (!userId) {
+        dispatch({ type: "RESET_QUIZ", payload: { questions: [] } });
+        return;
       }
-      // Remover do array se resetar
-      if (state.questions.length === 0 && state.id) {
-        StorageService.removeCurrentQuiz(user.id, state.id);
+
+      const quizzes = await StorageService.loadCurrentQuizzes(userId);
+      let quizToRestore = quizzes[0];
+      if (typeof window !== 'undefined') {
+        const selectedId = localStorage.getItem('current_inprogress_quiz_id');
+        if (selectedId) {
+          const found = quizzes.find(q => q.id === selectedId);
+          if (found) quizToRestore = found;
+          // Limpa o id após restaurar
+          localStorage.removeItem('current_inprogress_quiz_id');
+        }
       }
+
+      if (cancelled) return;
+
+      if (quizToRestore && quizToRestore.questions && quizToRestore.questions.length > 0) {
+        dispatch({ type: "RESTORE_PROGRESS", payload: quizToRestore });
+      } else {
+        dispatch({ type: "RESET_QUIZ", payload: { questions: [] } });
+      }
+
+      restoredUserIdRef.current = userId;
     };
-    handlePersistence();
-  }, [state, user]);
+
+    restore();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
+
+  // Persistência automática com debounce. O timer (TICK) não dispara gravações.
+  const { id, questions, answers, currentQuestionIndex, finished, startTime } = state;
+  useEffect(() => {
+    if (!userId || !id || restoredUserIdRef.current !== userId) return;
+
+    const timeout = window.setTimeout(() => {
+      if (questions.length > 0) {
+        StorageService.saveCurrentQuiz(userId, {
+          ...state,
+          answerOptionIds: state.answerOptionIds ?? {},
+          results: state.results ?? {},
+        });
+      } else {
+        StorageService.removeCurrentQuiz(userId, id);
+      }
+    }, 700);
+
+    return () => window.clearTimeout(timeout);
+    // elapsedTime muda a cada segundo; incluí-lo faria o debounce nunca disparar.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId, id, questions, answers, currentQuestionIndex, finished, startTime]);
 
   return (
     <QuizContext.Provider value={{

@@ -1,9 +1,17 @@
-import { Question, Edital } from "./Question";
+import { AnswerResult, Question, Edital } from "./Question";
 
 export type QuizActions = 
   | { type: "SET_QUESTIONS"; payload: { questions: Question[] } }
   | { type: "START_QUIZ"; payload: { edital: Edital | null; subjects: string[] } }
-  | { type: "ANSWER_QUESTION"; payload: { answer: string; option: string } }
+  | {
+      type: "ANSWER_QUESTION";
+      payload: {
+        option: string;
+        optionId: number;
+        questionIndex: number;
+        result: AnswerResult;
+      };
+    }
   | { type: "NEXT_QUESTION" }
   | { type: "RESET_QUIZ"; payload: { questions: Question[] } }
   | { type: "GO_TO_QUESTION"; payload: { index: number } }

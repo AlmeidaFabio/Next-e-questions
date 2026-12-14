@@ -111,6 +111,9 @@
   color: var(--color-text-primary);
   margin-bottom: 2px;
 }
+.dangerTitle {
+  color: var(--color-error);
+}
 .settingSubtitle {
   font-size: 0.98rem;
   color: var(--color-text-secondary);

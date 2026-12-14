@@ -22,22 +22,9 @@ export interface SavedQuiz {
   date: string;
   questions: QuizState['questions'];
   answers: QuizState['answers'];
+  answerOptionIds?: QuizState['answerOptionIds'];
   score: number;
   totalQuestions: number;
   subjects: string[];
   timeSpent: number;
 }
-
-export interface StorageData {
-  userStats: UserStats;
-  savedQuizzes: SavedQuiz[];
-  currentQuiz?: Partial<QuizState>;
-  settings: AppSettings;
-}
-
-export interface AppSettings {
-  theme: 'light' | 'dark' | 'auto';
-  soundEnabled: boolean;
-  hapticEnabled: boolean;
-  autoSave: boolean;
-} 

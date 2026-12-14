@@ -7,6 +7,7 @@ interface StatsSummaryCardProps {
   selectedSubjects: string[];
   numberOfQuestions: number;
   isLoading: boolean;
+  error?: string;
   onStart: () => void;
   onEdit: () => void;
 }
@@ -16,6 +17,7 @@ export default function StatsSummaryCard({
   selectedSubjects,
   numberOfQuestions,
   isLoading,
+  error,
   onStart,
   onEdit,
 }: StatsSummaryCardProps) {
@@ -84,6 +86,11 @@ export default function StatsSummaryCard({
           </div>
         ))}
       </div>
+      {error && (
+        <div className={styles.errorMessage} role="alert">
+          {error}
+        </div>
+      )}
       <div className={styles.buttonContainer}>
         <button
           className={`${styles.actionButton} ${isLoading ? styles.actionButtonDisabled : ""}`}

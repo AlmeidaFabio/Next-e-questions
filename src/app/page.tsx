@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { useTheme } from "../hooks/useTheme";
 import ThemeToggle from "../components/ThemeToggle";
 import styles from "./page.module.css";
@@ -27,10 +28,13 @@ export default function HomePage() {
 
         {/* Imagem hero */}
         <div className={styles.heroImageContainer}>
-          <img
-            src="/images/hero.png"
+          <Image
+            src="/images/hero.webp"
             alt="Edital em Questão - Plataforma de estudos para concursos públicos"
+            width={1600}
+            height={900}
             className={styles.heroImage}
+            priority
           />
         </div>
 

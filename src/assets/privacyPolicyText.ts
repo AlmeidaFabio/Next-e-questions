@@ -17,10 +17,10 @@ As informações são utilizadas para:
 Não compartilhamos dados pessoais com terceiros, exceto quando exigido por lei ou para funcionamento essencial do app (ex: autenticação).
 
 4. ARMAZENAMENTO E SEGURANÇA
-Os dados são armazenados de forma segura, utilizando criptografia e boas práticas de proteção. Apenas o próprio usuário e a equipe responsável pelo app têm acesso aos dados.
+Os dados de conta e simulados são armazenados no servidor com controle de acesso por usuário. As senhas são armazenadas com hash e parte dos dados de uso pode ficar salva no próprio dispositivo (localStorage). Apenas o próprio usuário e a equipe responsável pelo app têm acesso aos dados no servidor.
 
 5. DIREITOS DO USUÁRIO
-O usuário pode solicitar a exclusão ou alteração de seus dados a qualquer momento, entrando em contato pelo e-mail suporte@editalemquestao.com.
+O usuário pode excluir sua conta e os dados de simulados diretamente na página de Configurações do aplicativo. Também pode limpar os dados salvos no dispositivo e solicitar esclarecimentos ou alterações pelo e-mail suporte@editalemquestao.com.
 
 6. ALTERAÇÕES NA POLÍTICA
 Esta política pode ser atualizada periodicamente. Notificaremos os usuários sobre mudanças relevantes.
@@ -28,6 +28,6 @@ Esta política pode ser atualizada periodicamente. Notificaremos os usuários so
 7. CONTATO
 Dúvidas ou solicitações: suporte@editalemquestao.com
 
-Última atualização: 01/06/2025
+Última atualização: 14/12/2026
 `;
 export default privacyPolicy; 

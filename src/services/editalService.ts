@@ -27,4 +27,6 @@ class EditalService {
   }
 }
 
-export default new EditalService();
+const editalService = new EditalService();
+
+export default editalService;

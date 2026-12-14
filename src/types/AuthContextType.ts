@@ -5,7 +5,14 @@ export interface AuthContextType {
     isLoading: boolean;
     isInitialized: boolean;
     isAuthenticated: () => boolean;
-    login: (email: string, password: string) => Promise<boolean>;
+    login: (email: string, password: string) => Promise<{
+      success: boolean;
+      error?: string;
+    }>;
     logout: () => Promise<void>;
-    register: (name: string, email: string, password: string, password_confirmation: string) => Promise<boolean>;
+    deleteAccount: () => Promise<{ success: boolean; error?: string }>;
+    register: (name: string, email: string, password: string, password_confirmation: string) => Promise<{
+      success: boolean;
+      error?: string;
+    }>;
   }

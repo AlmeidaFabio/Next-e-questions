@@ -1,11 +1,13 @@
 import { QuizState } from '@/types/QuizState';
-import { StorageData, UserStats, SavedQuiz, AppSettings, SubjectProgress } from '@/types/Storage';
+import { UserStats, SavedQuiz, SubjectProgress } from '@/types/Storage';
+import apiService from './apiService';
+import { authService } from './authService';
+import ApiError from '@/utils/ApiError';
 
 const STORAGE_KEYS = {
   USER_STATS: 'user_stats',
   SAVED_QUIZZES: 'saved_quizzes',
   CURRENT_QUIZZES: 'current_quizzes',
-  SETTINGS: 'app_settings',
 } as const;
 
 // Dados padrão
@@ -19,13 +21,6 @@ const defaultUserStats: UserStats = {
   subjectsProgress: {},
 };
 
-const defaultSettings: AppSettings = {
-  theme: 'dark',
-  soundEnabled: true,
-  hapticEnabled: true,
-  autoSave: true,
-};
-
 // Funções auxiliares
 const generateQuizId = (): string => {
   return `quiz_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
@@ -36,18 +31,112 @@ const calculateAverageScore = (totalCorrect: number, totalQuestions: number): nu
 };
 
 const getUserKey = (base: string, userId: string) => `${base}_${userId}`;
+const emptyQuizPage = { data: [] as SavedQuiz[] };
+const QUIZ_API_UNAVAILABLE_FOR_MS = 5 * 60 * 1000;
+
+function quizApiUnavailableKey(userId: string): string {
+  return `quiz_api_unavailable_${userId}`;
+}
+
+function isQuizApiTemporarilyUnavailable(userId: string): boolean {
+  const key = quizApiUnavailableKey(userId);
+  const unavailableAt = Number(localStorage.getItem(key));
+  if (!unavailableAt) return false;
+  if (Date.now() - unavailableAt < QUIZ_API_UNAVAILABLE_FOR_MS) return true;
+  localStorage.removeItem(key);
+  return false;
+}
+
+function markQuizApiTemporarilyUnavailable(userId: string, error: unknown): void {
+  if (error instanceof ApiError && error.status === 404) {
+    localStorage.setItem(quizApiUnavailableKey(userId), String(Date.now()));
+  }
+}
+
+function readLocalStats(userId: string): UserStats {
+  try {
+    return JSON.parse(localStorage.getItem(getUserKey(STORAGE_KEYS.USER_STATS, userId)) || 'null') ?? defaultUserStats;
+  } catch {
+    return defaultUserStats;
+  }
+}
+
+function readLocalQuizzes(userId: string): SavedQuiz[] {
+  try {
+    return JSON.parse(localStorage.getItem(getUserKey(STORAGE_KEYS.SAVED_QUIZZES, userId)) || '[]');
+  } catch {
+    return [];
+  }
+}
+
+function writeLocalQuizzes(userId: string, quizzes: SavedQuiz[]): void {
+  localStorage.setItem(getUserKey(STORAGE_KEYS.SAVED_QUIZZES, userId), JSON.stringify(quizzes));
+}
+
+function pendingKey(userId: string): string {
+  return `pending_saved_quizzes_${userId}`;
+}
+
+function readPendingQuizzes(userId: string): SavedQuiz[] {
+  try {
+    return JSON.parse(localStorage.getItem(pendingKey(userId)) || '[]');
+  } catch {
+    return [];
+  }
+}
+
+function writePendingQuizzes(userId: string, quizzes: SavedQuiz[]): void {
+  localStorage.setItem(pendingKey(userId), JSON.stringify(quizzes));
+}
+
+function toApiQuiz(quiz: SavedQuiz): Record<string, unknown> {
+  const answers = quiz.questions.map((question, index) => {
+    const optionId = quiz.answerOptionIds?.[index];
+
+    if (typeof optionId === 'number') {
+      return optionId;
+    }
+
+    const selectedText = quiz.answers[index];
+    if (selectedText === undefined || selectedText === null) {
+      return null;
+    }
+
+    return question.options.find(option => option.text === selectedText)?.id ?? null;
+  });
+
+  return {
+    id: quiz.id,
+    date: quiz.date,
+    questionIds: quiz.questions.map(question => question.id),
+    answers,
+    timeSpent: quiz.timeSpent,
+  };
+}
 
 // Serviço de Storage
 export class StorageService {
   // Carregar dados do usuário
   static async loadUserStats(userId: string): Promise<UserStats> {
     try {
+      const token = await authService.getToken();
+      if (token && !isQuizApiTemporarilyUnavailable(userId)) {
+        await this.syncPendingQuizzes(userId, token);
+        if (isQuizApiTemporarilyUnavailable(userId)) return readLocalStats(userId);
+        await this.migrateLegacyQuizzes(userId, token);
+        if (readPendingQuizzes(userId).length > 0) {
+          return readLocalStats(userId);
+        }
+        const stats = await apiService.getAuthenticated<UserStats>('/stats', token);
+        await this.saveUserStats(userId, stats);
+        return stats;
+      }
       const key = getUserKey(STORAGE_KEYS.USER_STATS, userId);
       const data = localStorage.getItem(key);
       return data ? JSON.parse(data) : defaultUserStats;
     } catch (error) {
-      console.error('Error loading user stats:', error);
-      return defaultUserStats;
+      markQuizApiTemporarilyUnavailable(userId, error);
+      return readLocalStats(userId);
     }
   }
 
@@ -64,35 +153,110 @@ export class StorageService {
   // Carregar quizzes salvos
   static async loadSavedQuizzes(userId: string): Promise<SavedQuiz[]> {
     try {
+      const token = await authService.getToken();
+      if (token && !isQuizApiTemporarilyUnavailable(userId)) {
+        await this.syncPendingQuizzes(userId, token);
+        if (isQuizApiTemporarilyUnavailable(userId)) return readLocalQuizzes(userId);
+        await this.migrateLegacyQuizzes(userId, token);
+        const response = await apiService.getAuthenticated<{ data?: SavedQuiz[] }>(
+          '/quizzes?per_page=100', token
+        );
+        const remoteQuizzes = response.data ?? emptyQuizPage.data;
+        const pending = readPendingQuizzes(userId);
+        const remoteIds = new Set(remoteQuizzes.map(quiz => quiz.id));
+        const quizzes = [...pending.filter(quiz => !remoteIds.has(quiz.id)), ...remoteQuizzes];
+        writeLocalQuizzes(userId, quizzes);
+        return quizzes;
+      }
       const key = getUserKey(STORAGE_KEYS.SAVED_QUIZZES, userId);
       const data = localStorage.getItem(key);
       return data ? JSON.parse(data) : [];
     } catch (error) {
-      console.error('Error loading saved quizzes:', error);
-      return [];
+      markQuizApiTemporarilyUnavailable(userId, error);
+      return readLocalQuizzes(userId);
     }
   }
 
   // Salvar quiz
   static async saveQuiz(userId: string, quizState: QuizState): Promise<void> {
     try {
-      const savedQuizzes = await this.loadSavedQuizzes(userId);
+      const savedQuizzes = readLocalQuizzes(userId);
+      const questionsWithFeedback = quizState.questions.map((question, index) => {
+        const result = quizState.results?.[index];
+
+        return {
+          ...question,
+          answer: result?.correctAnswer ?? question.answer,
+          explanation: result?.explanation ?? question.explanation,
+        };
+      });
       const newQuiz: SavedQuiz = {
-        id: generateQuizId(),
+        id: quizState.id || generateQuizId(),
         date: new Date().toISOString(),
-        questions: quizState.questions,
+        questions: questionsWithFeedback,
         answers: quizState.answers,
+        answerOptionIds: quizState.answerOptionIds ?? {},
         score: quizState.score,
         totalQuestions: quizState.questions.length,
         subjects: quizState.selectedSubjects,
         timeSpent: quizState.elapsedTime,
       };
-      const updatedQuizzes = [newQuiz, ...savedQuizzes].slice(0, 50);
-      const key = getUserKey(STORAGE_KEYS.SAVED_QUIZZES, userId);
-      localStorage.setItem(key, JSON.stringify(updatedQuizzes));
-      await this.updateUserStats(userId, newQuiz);
+      const alreadySaved = savedQuizzes.some(quiz => quiz.id === newQuiz.id);
+      const updatedQuizzes = [newQuiz, ...savedQuizzes.filter(quiz => quiz.id !== newQuiz.id)].slice(0, 100);
+      writeLocalQuizzes(userId, updatedQuizzes);
+      const pending = readPendingQuizzes(userId).filter(quiz => quiz.id !== newQuiz.id);
+      writePendingQuizzes(userId, [newQuiz, ...pending]);
+
+      const token = await authService.getToken();
+      if (token && !isQuizApiTemporarilyUnavailable(userId)) {
+        try {
+          await this.syncPendingQuizzes(userId, token);
+          if (isQuizApiTemporarilyUnavailable(userId)) {
+            if (!alreadySaved) await this.updateUserStatsLocally(userId, newQuiz);
+            return;
+          }
+          await this.migrateLegacyQuizzes(userId, token);
+        } catch (error) {
+          markQuizApiTemporarilyUnavailable(userId, error);
+          if (!alreadySaved) await this.updateUserStatsLocally(userId, newQuiz);
+        }
+      } else if (!alreadySaved) {
+        await this.updateUserStatsLocally(userId, newQuiz);
+      }
     } catch (error) {
       console.error('Error saving quiz:', error);
+    }
+  }
+
+  static async deleteSavedQuiz(userId: string, quizId: string): Promise<void> {
+    const token = await authService.getToken();
+    if (token && !isQuizApiTemporarilyUnavailable(userId)) {
+      try {
+        await apiService.deleteAuthenticated(`/quizzes/${encodeURIComponent(quizId)}`, token);
+      } catch (error) {
+        markQuizApiTemporarilyUnavailable(userId, error);
+        if (!(error instanceof ApiError && error.status === 404)) throw error;
+      }
+    }
+    writeLocalQuizzes(userId, readLocalQuizzes(userId).filter(quiz => quiz.id !== quizId));
+    writePendingQuizzes(userId, readPendingQuizzes(userId).filter(quiz => quiz.id !== quizId));
+  }
+
+  private static async migrateLegacyQuizzes(userId: string, token: string): Promise<void> {
+    const migrationKey = `saved_quizzes_migrated_${userId}`;
+    if (localStorage.getItem(migrationKey) === 'true') return;
+
+    const quizzes = readLocalQuizzes(userId);
+    for (const quiz of quizzes) {
+      await apiService.post<SavedQuiz>('/quizzes', toApiQuiz(quiz), token);
+    }
+    localStorage.setItem(migrationKey, 'true');
+  }
+
+  private static async syncPendingQuizzes(userId: string, token: string): Promise<void> {
+    for (const quiz of readPendingQuizzes(userId)) {
+      await apiService.post<SavedQuiz>('/quizzes', toApiQuiz(quiz), token);
+      writePendingQuizzes(userId, readPendingQuizzes(userId).filter(item => item.id !== quiz.id));
     }
   }
 
@@ -153,30 +317,8 @@ export class StorageService {
     return this.clearAllCurrentQuizzes(userId);
   }
 
-  // Carregar configurações
-  static async loadSettings(userId: string): Promise<AppSettings> {
-    try {
-      const key = getUserKey(STORAGE_KEYS.SETTINGS, userId);
-      const data = localStorage.getItem(key);
-      return data ? JSON.parse(data) : defaultSettings;
-    } catch (error) {
-      console.error('Error loading settings:', error);
-      return defaultSettings;
-    }
-  }
-
-  // Salvar configurações
-  static async saveSettings(userId: string, settings: AppSettings): Promise<void> {
-    try {
-      const key = getUserKey(STORAGE_KEYS.SETTINGS, userId);
-      localStorage.setItem(key, JSON.stringify(settings));
-    } catch (error) {
-      console.error('Error saving settings:', error);
-    }
-  }
-
   // Atualizar estatísticas do usuário
-  private static async updateUserStats(userId: string, quiz: SavedQuiz): Promise<void> {
+  private static async updateUserStatsLocally(userId: string, quiz: SavedQuiz): Promise<void> {
     try {
       const currentStats = await this.loadUserStats(userId);
       const newTotalQuizzes = currentStats.totalQuizzes + 1;
@@ -195,7 +337,8 @@ export class StorageService {
       };
       await this.saveUserStats(userId, updatedStats);
     } catch (error) {
-      console.error('Error updating user stats:', error);
+      markQuizApiTemporarilyUnavailable(userId, error);
+      await this.saveUserStats(userId, readLocalStats(userId));
     }
   }
 
@@ -250,43 +393,6 @@ export class StorageService {
       });
     } catch (error) {
       console.error('Error clearing all data:', error);
-    }
-  }
-
-  // Exportar dados do usuário
-  static async exportData(userId: string): Promise<StorageData> {
-    try {
-      const [userStats, savedQuizzes, settings] = await Promise.all([
-        this.loadUserStats(userId),
-        this.loadSavedQuizzes(userId),
-        this.loadSettings(userId),
-      ]);
-
-      return {
-        userStats,
-        savedQuizzes,
-        settings,
-      };
-    } catch (error) {
-      console.error('Error exporting data:', error);
-      throw error;
-    }
-  }
-
-  // Importar dados do usuário
-  static async importData(userId: string, data: StorageData): Promise<void> {
-    try {
-      await Promise.all([
-        this.saveUserStats(userId, data.userStats),
-        this.saveSettings(userId, data.settings),
-      ]);
-
-      // Salvar quizzes importados
-      const key = getUserKey(STORAGE_KEYS.SAVED_QUIZZES, userId);
-      localStorage.setItem(key, JSON.stringify(data.savedQuizzes));
-    } catch (error) {
-      console.error('Error importing data:', error);
-      throw error;
     }
   }
 } 

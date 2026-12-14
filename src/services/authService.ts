@@ -11,6 +11,18 @@ export interface AuthResponse {
   user: User;
 }
 
+export interface RegisterResponse {
+  success: boolean;
+  message?: string;
+  user: User;
+  token: string;
+}
+
+interface AuthErrorResponse {
+  message?: string;
+  errors?: Record<string, string[]>;
+}
+
 // Função auxiliar para verificar se estamos no cliente
 function isClient() {
   return typeof window !== 'undefined';
@@ -45,44 +57,76 @@ function removeLocalStorageItem(key: string): void {
 }
 
 class AuthService {
-  async login(email: string, password: string): Promise<User | null> {
+  async login(email: string, password: string): Promise<User> {
+    let response: Response;
+
     try {
-      const response = await fetch(`${API_URL}/auth/login`, {
+      response = await fetch(`${API_URL}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
       });
-      if (!response.ok) {
-        return null;
-      }
-      const data: AuthResponse = await response.json();
-      setLocalStorageItem('@token', data.token);
-      setLocalStorageItem('@user', JSON.stringify(data.user));
-      return data.user;
-    } catch (error) {
-      console.error('Erro no login:', error);
-      return null;
+    } catch {
+      throw new Error('Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.');
     }
+
+    const body = await response.json().catch(() => ({})) as AuthErrorResponse & Partial<AuthResponse>;
+
+    if (!response.ok) {
+      if (response.status === 422) {
+        throw new Error('E-mail ou senha inválidos.');
+      }
+      if (response.status === 429) {
+        throw new Error('Muitas tentativas. Aguarde alguns minutos e tente novamente.');
+      }
+      throw new Error(body.message || 'Não foi possível entrar. Tente novamente.');
+    }
+
+    if (!body.token || !body.user) {
+      throw new Error('Resposta inválida do servidor. Tente novamente.');
+    }
+
+    setLocalStorageItem('@token', body.token);
+    setLocalStorageItem('@user', JSON.stringify(body.user));
+    return body.user;
   }
 
-  async register(name: string, email: string, password: string, password_confirmation: string): Promise<User | null> {
+  async register(name: string, email: string, password: string, password_confirmation: string): Promise<User> {
+    let response: Response;
+
     try {
-      const response = await fetch(`${API_URL}/auth/register`, {
+      response = await fetch(`${API_URL}/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, email, password, password_confirmation }),
       });
-      if (!response.ok) {
-        return null;
-      }
-      const data: AuthResponse = await response.json();
-      setLocalStorageItem('@token', data.token);
-      setLocalStorageItem('@user', JSON.stringify(data.user));
-      return data.user;
-    } catch (error) {
-      console.error('Erro no registro:', error);
-      return null;
+    } catch {
+      throw new Error('Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.');
     }
+
+    const body = await response.json().catch(() => ({})) as AuthErrorResponse & Partial<RegisterResponse>;
+
+    if (!response.ok) {
+      if (response.status === 422 && body.errors?.email?.some(message => message.toLowerCase().includes('taken'))) {
+        throw new Error('Este email já está cadastrado. Tente entrar ou use outro email.');
+      }
+      if (response.status === 422 && body.errors?.password?.length) {
+        throw new Error('A senha precisa ter pelo menos 8 caracteres e coincidir com a confirmação.');
+      }
+      if (response.status === 429) {
+        throw new Error('Muitas tentativas. Aguarde alguns minutos e tente novamente.');
+      }
+      const message = Object.values(body.errors ?? {}).flat()[0] ?? body.message;
+      throw new Error(message || 'Não foi possível criar a conta. Tente novamente.');
+    }
+
+    if (!body.token || !body.user) {
+      throw new Error('Resposta inválida do servidor. Tente novamente.');
+    }
+
+    setLocalStorageItem('@token', body.token);
+    setLocalStorageItem('@user', JSON.stringify(body.user));
+    return body.user;
   }
 
   async getAuthenticatedUser(): Promise<User | null> {
@@ -129,6 +173,36 @@ class AuthService {
       removeLocalStorageItem('@token');
       removeLocalStorageItem('@user');
     }
+  }
+
+  async deleteAccount(): Promise<void> {
+    const token = await this.getToken();
+
+    if (!token) {
+      throw new Error('Sessão expirada. Entre novamente para excluir a conta.');
+    }
+
+    let response: Response;
+
+    try {
+      response = await fetch(`${API_URL}/account`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+    } catch {
+      throw new Error('Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.');
+    }
+
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({})) as AuthErrorResponse;
+      if (response.status === 401) {
+        this.clearAuthData();
+        throw new Error('Sua sessão expirou. Entre novamente e tente excluir a conta.');
+      }
+      throw new Error(body.message || 'Não foi possível excluir a conta agora. Tente novamente.');
+    }
+
+    this.clearAuthData();
   }
 
   async getCurrentUser(): Promise<User | null> {

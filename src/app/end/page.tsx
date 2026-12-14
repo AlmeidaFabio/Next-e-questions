@@ -3,11 +3,20 @@ import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuiz } from '@/hooks/useQuiz';
 import { useAuth } from '@/contexts/authContext';
+import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { StorageService } from '@/services/storageService';
 import { formatTime } from '@/utils/timeUtils';
 import styles from './end.module.css';
 
 export default function EndPage() {
+  return (
+    <ProtectedRoute>
+      <EndContent />
+    </ProtectedRoute>
+  );
+}
+
+function EndContent() {
   const router = useRouter();
   const { state, dispatch } = useQuiz();
   const { user } = useAuth();
@@ -63,13 +72,25 @@ export default function EndPage() {
     router.push('/stats');
   }
 
-  const StatCard = ({ label, value, icon }: { label: string; value: string | number; icon: string }) => (
-    <div className={styles.statCard}>
-      <span className={styles.statIcon}>{icon}</span>
-      <span className={styles.statValue}>{value}</span>
-      <span className={styles.statLabel}>{label}</span>
-    </div>
-  );
+  if (totalQuestions === 0) {
+    return (
+      <div className={styles.container}>
+        <div className={styles.content}>
+          <div className={styles.header}>
+            <h1 className={styles.title}>Nenhum simulado finalizado</h1>
+            <p className={styles.performanceMessage}>
+              Monte um simulado para ver seu resultado aqui.
+            </p>
+          </div>
+          <div className={styles.actionButtons}>
+            <button className={styles.primaryButton} onClick={() => router.push('/start')} type="button">
+              Novo Simulado
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.container}>
@@ -113,6 +134,16 @@ export default function EndPage() {
           </button>
         </div>
       </div>
+    </div>
+  );
+}
+
+function StatCard({ label, value, icon }: { label: string; value: string | number; icon: string }) {
+  return (
+    <div className={styles.statCard}>
+      <span className={styles.statIcon}>{icon}</span>
+      <span className={styles.statValue}>{value}</span>
+      <span className={styles.statLabel}>{label}</span>
     </div>
   );
 }

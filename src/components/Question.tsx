@@ -1,10 +1,6 @@
 import React, { memo, useCallback, useMemo } from "react";
+import type { Option } from "@/types/Question";
 import styles from "./Question.module.css";
-
-interface Option {
-  id: number;
-  text: string;
-}
 
 interface QuestionProps {
   question: string;
@@ -12,7 +8,8 @@ interface QuestionProps {
   answer: string;
   selected: string | undefined;
   isAnswered: boolean;
-  onSelect: (option: string) => void;
+  isChecking?: boolean;
+  onSelect: (option: Option) => void;
   explanation: string;
 }
 
@@ -68,7 +65,8 @@ interface OptionItemProps {
   isSelected: boolean;
   isCorrect: boolean;
   isAnswered: boolean;
-  onSelect: (optionText: string) => void;
+  isDisabled?: boolean;
+  onSelect: (option: Option) => void;
 }
 
 const OptionItem: React.FC<OptionItemProps> = memo(({
@@ -77,6 +75,7 @@ const OptionItem: React.FC<OptionItemProps> = memo(({
   isSelected,
   isCorrect,
   isAnswered,
+  isDisabled = false,
   onSelect,
 }) => {
   const letter = String.fromCharCode(65 + index);
@@ -84,10 +83,10 @@ const OptionItem: React.FC<OptionItemProps> = memo(({
   const styleClasses = getStyleClasses(state);
 
   const handleClick = useCallback(() => {
-    if (!isAnswered) {
-      onSelect(option.text);
+    if (!isAnswered && !isDisabled) {
+      onSelect(option);
     }
-  }, [isAnswered, onSelect, option.text]);
+  }, [isAnswered, isDisabled, onSelect, option]);
 
   const ariaLabel = useMemo(() => {
     let label = `Alternativa ${letter}. ${option.text}`;
@@ -109,7 +108,7 @@ const OptionItem: React.FC<OptionItemProps> = memo(({
     <button
       className={styleClasses.button}
       onClick={handleClick}
-      disabled={isAnswered}
+      disabled={isAnswered || isDisabled}
       type="button"
       aria-label={ariaLabel}
     >
@@ -147,6 +146,7 @@ const Question: React.FC<QuestionProps> = memo(({
   answer,
   selected,
   isAnswered,
+  isChecking = false,
   onSelect,
   explanation,
 }) => {
@@ -175,6 +175,7 @@ const Question: React.FC<QuestionProps> = memo(({
             isSelected={option.isSelected}
             isCorrect={option.isCorrect}
             isAnswered={isAnswered}
+            isDisabled={isChecking}
             onSelect={onSelect}
           />
         ))}

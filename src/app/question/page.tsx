@@ -1,28 +1,38 @@
 "use client";
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useQuiz } from "@/hooks/useQuiz";
+import { useAuth } from "@/contexts/authContext";
 import { useRouter } from "next/navigation";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { formatTime } from "@/utils/timeUtils";
+import { authService } from "@/services/authService";
+import questionService from "@/services/questionService";
+import ApiError from "@/utils/ApiError";
+import type { Option } from "@/types/Question";
 import Question from "@/components/Question";
 import styles from "./page.module.css";
 
 export default function QuestionPage() {
   const { state, dispatch } = useQuiz();
+  const { logout } = useAuth();
   const router = useRouter();
-  const [displayTime, setDisplayTime] = useState("00:00");
+  const [isChecking, setIsChecking] = useState(false);
+  const [showEmptyState, setShowEmptyState] = useState(false);
+  const displayTime = formatTime(state.elapsedTime);
 
   // Memoized calculations
   const quizData = useMemo(() => {
     const answeredQuestions = Object.keys(state.answers).length;
     const totalQuestions = state.questions.length;
     const currentQuestion = state.questions[state.currentQuestionIndex];
+    const currentResult = state.results?.[state.currentQuestionIndex];
     const isCurrentQuestionAnswered = !!state.answers[state.currentQuestionIndex];
     const allQuestionsAnswered = answeredQuestions === totalQuestions;
     const progressPercentage = totalQuestions > 0 ? (answeredQuestions / totalQuestions) * 100 : 0;
 
     return {
       currentQuestion,
+      currentResult,
       isCurrentQuestionAnswered,
       answeredQuestions,
       totalQuestions,
@@ -31,7 +41,7 @@ export default function QuestionPage() {
       hasPreviousQuestion: state.currentQuestionIndex > 0,
       hasNextQuestion: state.currentQuestionIndex < totalQuestions - 1,
     };
-  }, [state.questions, state.currentQuestionIndex, state.answers]);
+  }, [state.questions, state.currentQuestionIndex, state.answers, state.results]);
 
   // Timer effect
   useEffect(() => {
@@ -48,10 +58,15 @@ export default function QuestionPage() {
     return () => clearInterval(timer);
   }, [quizData.totalQuestions, quizData.allQuestionsAnswered, dispatch, state.finished]);
 
-  // Display time effect
+  // Dá tempo de restaurar o simulado salvo antes de mostrar o estado vazio.
   useEffect(() => {
-    setDisplayTime(formatTime(state.elapsedTime));
-  }, [state.elapsedTime]);
+    if (quizData.currentQuestion) {
+      return;
+    }
+
+    const timeout = window.setTimeout(() => setShowEmptyState(true), 1200);
+    return () => window.clearTimeout(timeout);
+  }, [quizData.currentQuestion]);
 
   // Navigation handlers
   const handleNextQuestion = useCallback(() => {
@@ -74,15 +89,47 @@ export default function QuestionPage() {
     }
   }, [quizData.hasPreviousQuestion, state.currentQuestionIndex, dispatch]);
 
-  const handleSelectOption = useCallback((option: string) => {
-    dispatch({
-      type: "ANSWER_QUESTION",
-      payload: {
-        answer: quizData.currentQuestion.answer,
-        option,
-      },
-    });
-  }, [quizData.currentQuestion?.answer, dispatch]);
+  const handleSelectOption = useCallback(async (option: Option) => {
+    const currentQuestion = quizData.currentQuestion;
+
+    if (!currentQuestion || quizData.isCurrentQuestionAnswered || isChecking) {
+      return;
+    }
+
+    setIsChecking(true);
+
+    try {
+      const token = await authService.getToken();
+
+      if (!token) {
+        await logout();
+        router.push("/login");
+        return;
+      }
+
+      const result = await questionService.checkAnswer(currentQuestion.id, option.id, token);
+
+      dispatch({
+        type: "ANSWER_QUESTION",
+        payload: {
+          option: option.text,
+          optionId: option.id,
+          questionIndex: state.currentQuestionIndex,
+          result,
+        },
+      });
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        await logout();
+        router.push("/login");
+        return;
+      }
+
+      alert("Não foi possível validar sua resposta. Verifique sua conexão e tente novamente.");
+    } finally {
+      setIsChecking(false);
+    }
+  }, [dispatch, isChecking, logout, quizData, router, state.currentQuestionIndex]);
 
   const handleFinish = useCallback(() => {
     dispatch({ type: "FINISH_QUIZ" });
@@ -95,7 +142,20 @@ export default function QuestionPage() {
       <ProtectedRoute>
         <div className={styles.loadingContainer}>
           <div className={styles.loadingCard}>
-            <span className={styles.loadingText}>Carregando questão...</span>
+            {showEmptyState ? (
+              <>
+                <p className={styles.emptyStateText}>Nenhum simulado em andamento.</p>
+                <button
+                  className={styles.navButton}
+                  onClick={() => router.push("/start")}
+                  type="button"
+                >
+                  Montar simulado
+                </button>
+              </>
+            ) : (
+              <span className={styles.loadingText}>Carregando questão...</span>
+            )}
           </div>
         </div>
       </ProtectedRoute>
@@ -149,11 +209,12 @@ export default function QuestionPage() {
           <Question
             question={quizData.currentQuestion.question}
             options={quizData.currentQuestion.options}
-            answer={quizData.currentQuestion.answer}
+            answer={quizData.currentResult?.correctAnswer ?? quizData.currentQuestion.answer ?? ""}
             selected={state.answers[state.currentQuestionIndex]}
             isAnswered={quizData.isCurrentQuestionAnswered}
+            isChecking={isChecking}
             onSelect={handleSelectOption}
-            explanation={quizData.currentQuestion.explanation}
+            explanation={quizData.currentResult?.explanation ?? quizData.currentQuestion.explanation ?? ""}
           />
 
           {/* Navegação entre questões */}

@@ -36,7 +36,9 @@ export class ApiService {
 
       return await response.json();
     } catch (error) {
-      console.error(`API request error: ${endpoint}`, error);
+      if (!(error instanceof ApiError && error.status === 404)) {
+        console.error(`API request error: ${endpoint}`, error);
+      }
       
       // Retry logic for network errors
       if (retryAttempts > 0 && this.shouldRetry(error)) {
@@ -83,11 +85,24 @@ export class ApiService {
     return this.handleRequest<T>(endpoint);
   }
 
+  public async getAuthenticated<T>(endpoint: string, token: string): Promise<T> {
+    return this.handleRequest<T>(endpoint, {
+      headers: this.getAuthHeaders(token),
+    });
+  }
+
   public async post<T>(endpoint: string, data: Record<string, unknown>, token: string): Promise<T> {
     return this.handleRequest<T>(endpoint, {
       method: 'POST',
       headers: this.getAuthHeaders(token),
       body: JSON.stringify(data),
+    });
+  }
+
+  public async deleteAuthenticated<T>(endpoint: string, token: string): Promise<T> {
+    return this.handleRequest<T>(endpoint, {
+      method: 'DELETE',
+      headers: { 'Authorization': `Bearer ${token}` },
     });
   }
 
@@ -119,4 +134,6 @@ export class ApiService {
   }
 }
 
-export default new ApiService();
+const apiService = new ApiService();
+
+export default apiService;

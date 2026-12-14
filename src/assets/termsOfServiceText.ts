@@ -16,7 +16,7 @@ Todo o conteúdo do app (questões, textos, layout, marca) é protegido por dire
 Nosso app é fornecido "como está". Não garantimos ausência de erros ou que o serviço estará sempre disponível. Não nos responsabilizamos por prejuízos decorrentes do uso do app.
 
 5. MODIFICAÇÕES E ENCERRAMENTO
-Podemos modificar ou encerrar o app a qualquer momento, sem aviso prévio. O usuário pode excluir sua conta a qualquer momento.
+Podemos modificar ou encerrar o app a qualquer momento, sem aviso prévio. O usuário pode excluir sua conta a qualquer momento na página de Configurações, o que remove também seus simulados e estatísticas.
 
 6. PRIVACIDADE
 O uso do app está sujeito à nossa Política de Privacidade.
@@ -24,6 +24,6 @@ O uso do app está sujeito à nossa Política de Privacidade.
 7. CONTATO
 Dúvidas ou solicitações: suporte@editalemquestao.com
 
-Última atualização: 01/06/2025
+Última atualização: 14/12/2026
 `;
 export default termsOfService; 

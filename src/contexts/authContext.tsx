@@ -35,10 +35,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const loggedUser = await authService.login(email, password);
       setUser(loggedUser);
-      return !!loggedUser;
+      return { success: true };
     } catch (error) {
       console.error('Erro no login:', error);
-      return false;
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Não foi possível entrar. Tente novamente.',
+      };
     } finally {
       setIsLoading(false);
     }
@@ -58,15 +61,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const deleteAccount = async () => {
+    setIsLoading(true);
+    try {
+      await authService.deleteAccount();
+      setUser(null);
+      return { success: true };
+    } catch (error) {
+      console.error('Erro ao excluir conta:', error);
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Não foi possível excluir a conta. Tente novamente.',
+      };
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const register = async (name: string, email: string, password: string, password_confirmation: string) => {
     setIsLoading(true);
     try {
       const registeredUser = await authService.register(name, email, password, password_confirmation);
       setUser(registeredUser);
-      return !!registeredUser;
+      return { success: true };
     } catch (error) {
       console.error('Erro no registro:', error);
-      return false;
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Não foi possível criar a conta. Tente novamente.',
+      };
     } finally {
       setIsLoading(false);
     }
@@ -85,6 +108,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isAuthenticated,
       login, 
       logout, 
+      deleteAccount,
       register 
     }}>
       {children}

@@ -1,6 +1,5 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import { useAuth } from "@/contexts/authContext";
 import { useQuiz } from "@/hooks/useQuiz";
 import { useRouter } from "next/navigation";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
@@ -11,16 +10,13 @@ import QuestionNumberSelector from "@/components/QuestionNumberSelector";
 import StatsSummaryCard from "@/components/StatsSummaryCard";
 import editalService from "@/services/editalService";
 import questionService from "@/services/questionService";
+import { authService } from "@/services/authService";
 import { Edital } from "@/types/Question";
-import { StorageService } from "@/services/storageService";
-import { QuizState } from "@/types/QuizState";
-import { FaPlay } from "react-icons/fa";
 import styles from "../page.module.css";
 
 const QUESTION_OPTIONS = [10, 20, 30, 40, 50];
 
 export default function StartPage() {
-  const { user } = useAuth();
   const quizCtx = useQuiz();
   const router = useRouter();
 
@@ -31,7 +27,7 @@ export default function StartPage() {
   const [numberOfQuestions, setNumberOfQuestions] = useState<number>(10);
   const [step, setStep] = useState<number>(1);
   const [isLoading, setIsLoading] = useState(false);
-  const [pendingQuiz, setPendingQuiz] = useState<QuizState | null>(null);
+  const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
     editalService.fetchAll().then(setEditais).catch(console.error);
@@ -47,49 +43,30 @@ export default function StartPage() {
     }
   }, [selectedEdital]);
 
-  useEffect(() => {
-    if (user?.id) {
-      StorageService.loadCurrentQuizzes(user.id).then((quizzes: Partial<QuizState>[]) => {
-        // Mostra o mais recente em andamento (não finalizado)
-        const pending = quizzes.find(q => q.questions && q.questions.length > 0 && !q.finished && Object.keys(q.answers || {}).length < q.questions.length);
-        setPendingQuiz(pending ? pending as QuizState : null);
-      });
-    }
-  }, [user]);
-
   const handleStartQuiz = async () => {
     setIsLoading(true);
+    setLoadError("");
     try {
-      let allQuestions = [];
-      if (!selectedEdital) {
-        if (selectedSubjects.length === 0) {
-          allQuestions = await questionService.fetchQuestions();
-        } else {
-          const questionsBySubject = await Promise.all(
-            selectedSubjects.map(subject => questionService.fetchQuestions(subject))
-          );
-          allQuestions = questionsBySubject.flat();
-        }
-      } else {
-        if (selectedSubjects.length === 0) {
-          allQuestions = await questionService.fetchQuestionsByEdital(selectedEdital.id);
-        } else {
-          const questionsBySubject = await Promise.all(
-            selectedSubjects.map(subject => questionService.fetchQuestionsByEditalAndSubject(selectedEdital.id, subject))
-          );
-          allQuestions = questionsBySubject.flat();
-        }
+      const token = await authService.getToken();
+      if (!token) {
+        router.push("/login");
+        return;
       }
-      const shuffledQuestions = [...allQuestions]
-        .sort(() => Math.random() - 0.5)
-        .slice(0, numberOfQuestions)
-        .map(question => ({
-          ...question,
-          options: [...question.options].sort(() => Math.random() - 0.5)
-        }));
+
+      const selectedQuestions = await questionService.startQuiz({
+        editalId: selectedEdital?.id ?? null,
+        subjects: selectedSubjects,
+        questionCount: numberOfQuestions,
+      }, token);
+
+      if (selectedQuestions.length === 0) {
+        setLoadError("Não há questões disponíveis para os filtros escolhidos. Ajuste a configuração e tente novamente.");
+        return;
+      }
+
       quizCtx.dispatch({
         type: "SET_QUESTIONS",
-        payload: { questions: shuffledQuestions }
+        payload: { questions: selectedQuestions }
       });
       quizCtx.dispatch({
         type: "START_QUIZ",
@@ -97,14 +74,10 @@ export default function StartPage() {
       });
       router.push("/question");
     } catch {
-      alert("Erro ao carregar as questões. Por favor, tente novamente.");
+      setLoadError("Erro ao montar o simulado. Por favor, tente novamente.");
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const handleContinueQuiz = () => {
-    router.push("/question");
   };
 
   return (
@@ -152,8 +125,12 @@ export default function StartPage() {
                   selectedSubjects={selectedSubjects}
                   numberOfQuestions={numberOfQuestions}
                   isLoading={isLoading}
+                  error={loadError}
                   onStart={handleStartQuiz}
-                  onEdit={() => setStep(1)}
+                  onEdit={() => {
+                    setLoadError("");
+                    setStep(1);
+                  }}
                 />
               )}
               

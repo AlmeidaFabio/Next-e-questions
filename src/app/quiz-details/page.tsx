@@ -2,6 +2,7 @@
 import React, { useEffect, useState, Suspense } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/authContext";
+import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { StorageService } from "@/services/storageService";
 import { formatTime } from "@/utils/timeUtils";
 import styles from "./quiz-details.module.css";
@@ -12,9 +13,11 @@ import { useSearchParams } from "next/navigation";
 
 export default function QuizDetailsPage() {
   return (
-    <Suspense fallback={<div className={styles.container}><div className={styles.loading}>Carregando detalhes...</div></div>}>
-      <QuizDetailsContent />
-    </Suspense>
+    <ProtectedRoute>
+      <Suspense fallback={<div className={styles.container}><div className={styles.loading}>Carregando detalhes...</div></div>}>
+        <QuizDetailsContent />
+      </Suspense>
+    </ProtectedRoute>
   );
 }
 
@@ -59,10 +62,7 @@ function QuizDetailsContent() {
     if (!quiz || !user?.id) return;
     if (!window.confirm("Tem certeza que deseja excluir este simulado? Esta ação não pode ser desfeita.")) return;
     try {
-      const quizzes = await StorageService.loadSavedQuizzes(user.id);
-      const updated = quizzes.filter((q) => q.id !== quiz.id);
-      const key = `saved_quizzes_${user.id}`;
-      localStorage.setItem(key, JSON.stringify(updated));
+      await StorageService.deleteSavedQuiz(user.id, quiz.id);
       alert("Simulado excluído com sucesso.");
       router.back();
     } catch {

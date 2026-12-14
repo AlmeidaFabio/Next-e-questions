@@ -36,9 +36,8 @@ export default function SubjectSelector({
       setIsLoading(true);
       const loadSubjects = async () => {
         try {
-          const questions = await questionService.fetchQuestions();
-          const uniqueSubjects = Array.from(new Set(questions.map((question) => question.subject)));
-          const sortedSubjects = uniqueSubjects.sort((a, b) => {
+          const loadedSubjects = await questionService.fetchSubjects();
+          const sortedSubjects = loadedSubjects.sort((a, b) => {
             const subjectA = a || "Assunto não definido";
             const subjectB = b || "Assunto não definido";
             return subjectA.localeCompare(subjectB, "pt-BR");

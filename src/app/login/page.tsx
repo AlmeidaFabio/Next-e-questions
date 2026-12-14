@@ -26,9 +26,9 @@ export default function LoginPage() {
       return;
     }
     setError("");
-    const ok = await login(trimmedEmail, trimmedPassword);
-    if (!ok) {
-      setError("Usuário ou senha inválidos. Verifique seus dados ou tente novamente mais tarde.");
+    const result = await login(trimmedEmail, trimmedPassword);
+    if (!result.success) {
+      setError(result.error || "Usuário ou senha inválidos. Verifique seus dados ou tente novamente mais tarde.");
     } else {
       router.push("/start");
     }
@@ -99,11 +99,6 @@ export default function LoginPage() {
                 )}
               </button>
             </div>
-          </div>
-          <div className={styles.forgotPassword}>
-            <button type="button" className={styles.forgotPasswordText} tabIndex={0}>
-              Esqueci minha senha
-            </button>
           </div>
           {error && (
             <div className={styles.errorContainer}>

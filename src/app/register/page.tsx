@@ -26,8 +26,8 @@ export default function RegisterPage() {
     e.preventDefault();
     const trimmedName = name.trim();
     const trimmedEmail = email.trim();
-    const trimmedPassword = password.trim();
-    const trimmedPasswordConfirmation = passwordConfirmation.trim();
+    const trimmedPassword = password;
+    const trimmedPasswordConfirmation = passwordConfirmation;
     if (!trimmedName || !trimmedEmail || !trimmedPassword || !trimmedPasswordConfirmation) {
       setError("Por favor, preencha todos os campos");
       return;
@@ -36,8 +36,8 @@ export default function RegisterPage() {
       setError("Email inválido");
       return;
     }
-    if (trimmedPassword.length < 6) {
-      setError("A senha deve ter pelo menos 6 caracteres");
+    if (trimmedPassword.length < 8) {
+      setError("A senha deve ter pelo menos 8 caracteres");
       return;
     }
     if (trimmedPassword !== trimmedPasswordConfirmation) {
@@ -45,15 +45,15 @@ export default function RegisterPage() {
       return;
     }
     setError("");
-    const ok = await register(trimmedName, trimmedEmail, trimmedPassword, trimmedPasswordConfirmation);
-    if (!ok) {
-      setError("Erro ao registrar. Verifique seus dados ou tente novamente mais tarde.");
+    const result = await register(trimmedName, trimmedEmail, trimmedPassword, trimmedPasswordConfirmation);
+    if (!result.success) {
+      setError(result.error || "Não foi possível criar a conta. Tente novamente.");
       return;
     }
-    router.push("/"); // Redireciona para a home após registro
+    router.push("/");
   };
 
-  const canSubmit = name.trim() && email.trim() && password.trim() && passwordConfirmation.trim() && isValidEmail(email) && password === passwordConfirmation && !isLoading;
+  const canSubmit = name.trim() && email.trim() && password.length >= 8 && passwordConfirmation.length > 0 && isValidEmail(email) && password === passwordConfirmation && !isLoading;
 
   return (
     <PublicRoute>
@@ -123,6 +123,7 @@ export default function RegisterPage() {
                 onChange={e => setPassword(e.target.value)}
                 autoComplete="new-password"
                 ref={passwordInputRef}
+                minLength={8}
                 required
               />
               <button
@@ -138,6 +139,7 @@ export default function RegisterPage() {
                 )}
               </button>
             </div>
+            <span className={styles.fieldError}>Use pelo menos 8 caracteres.</span>
           </div>
           <div className={styles.inputContainer}>
             <label className={styles.inputLabel} htmlFor="passwordConfirmation">Confirmar senha</label>

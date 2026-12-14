@@ -2,12 +2,21 @@
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from '@/contexts/authContext';
+import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { StorageService } from '@/services/storageService';
 import { SavedQuiz } from '@/types/Storage';
 import { formatTime } from '@/utils/timeUtils';
 import styles from './history.module.css';
 
 export default function HistoryPage() {
+  return (
+    <ProtectedRoute>
+      <HistoryContent />
+    </ProtectedRoute>
+  );
+}
+
+function HistoryContent() {
   const router = useRouter();
   const { user } = useAuth();
   const [quizzes, setQuizzes] = useState<SavedQuiz[]>([]);
@@ -24,6 +33,8 @@ export default function HistoryPage() {
         } finally {
           setIsLoading(false);
         }
+      } else {
+        setIsLoading(false);
       }
     };
     fetchQuizzes();

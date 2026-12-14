@@ -16,6 +16,8 @@ export const initialState: QuizState = {
   selectedSubjects: [],
   selectedEdital: null,
   answers: {},
+  answerOptionIds: {},
+  results: {},
   startTime: null,
   elapsedTime: 0,
   finished: false,
@@ -29,6 +31,8 @@ export function quizReducer(state: QuizState, action: QuizActions): QuizState {
         ...state,
         questions: action.payload.questions,
         answers: {},
+        answerOptionIds: {},
+        results: {},
         currentQuestionIndex: 0,
         score: 0
       };
@@ -41,22 +45,26 @@ export function quizReducer(state: QuizState, action: QuizActions): QuizState {
         currentQuestionIndex: 0,
         score: 0,
         answers: {},
+        answerOptionIds: {},
+        results: {},
         startTime: Date.now(),
         elapsedTime: 0,
         id: generateQuizId(),
       };
 
-    case "ANSWER_QUESTION":
-      const currentQuestion = state.questions[state.currentQuestionIndex];
-      const isCorrect = currentQuestion.answer === action.payload.option;
-      const newAnswers = { ...state.answers, [state.currentQuestionIndex]: action.payload.option };
-      
+    case "ANSWER_QUESTION": {
+      const questionIndex = action.payload.questionIndex;
+      const { result } = action.payload;
+
       return {
         ...state,
-        score: isCorrect ? state.score + 1 : state.score,
-        answers: newAnswers,
+        score: result.correct ? state.score + 1 : state.score,
+        answers: { ...state.answers, [questionIndex]: action.payload.option },
+        answerOptionIds: { ...state.answerOptionIds, [questionIndex]: action.payload.optionId },
+        results: { ...state.results, [questionIndex]: result },
         elapsedTime: calculateElapsedTime(state.startTime)
       };
+    }
 
     case "NEXT_QUESTION":
       return {
@@ -90,7 +98,7 @@ export function quizReducer(state: QuizState, action: QuizActions): QuizState {
 
     case "RESTORE_PROGRESS":
       return {
-        ...state,
+        ...initialState,
         ...action.payload,
       };
 

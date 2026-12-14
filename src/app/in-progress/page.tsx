@@ -2,12 +2,21 @@
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from '@/contexts/authContext';
+import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { StorageService } from '@/services/storageService';
 import { QuizState } from '@/types/QuizState';
 import { formatTime } from '@/utils/timeUtils';
 import styles from '../history/history.module.css';
 
 export default function InProgressPage() {
+  return (
+    <ProtectedRoute>
+      <InProgressContent />
+    </ProtectedRoute>
+  );
+}
+
+function InProgressContent() {
   const router = useRouter();
   const { user } = useAuth();
   const [quizzes, setQuizzes] = useState<Partial<QuizState>[]>([]);
@@ -24,6 +33,8 @@ export default function InProgressPage() {
         } finally {
           setIsLoading(false);
         }
+      } else {
+        setIsLoading(false);
       }
     };
     fetchQuizzes();

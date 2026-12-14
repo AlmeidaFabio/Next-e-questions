@@ -41,9 +41,7 @@ export default function RootLayout ({
     <html lang='pt-BR' suppressHydrationWarning>
       <head>
         <meta name='color-scheme' content='light dark' />
-        <link rel='icon' href='/favicon.ico' />
-        <link rel='apple-touch-icon' href='/apple-touch-icon.png' />
-        <link rel='manifest' href='/manifest.json' />
+        <link rel='icon' href='/favicon.svg' type='image/svg+xml' />
       </head>
       <body
         suppressHydrationWarning
