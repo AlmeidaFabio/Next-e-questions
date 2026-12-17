@@ -3,11 +3,14 @@ import { FaBookOpen, FaClipboardList, FaListOl, FaPlay } from "react-icons/fa";
 import styles from "./StatsSummaryCard.module.css";
 import { Edital } from "@/types/Question";
 import { formatTitleCase } from "@/utils/formatLabel";
+import type { QuizMode } from "@/types/QuizState";
 
 interface StatsSummaryCardProps {
   selectedEdital: Edital | null | undefined;
   selectedSubjects: string[];
   numberOfQuestions: number;
+  showEdital?: boolean;
+  quizMode?: QuizMode;
   isLoading: boolean;
   error?: string;
   onStart: () => void;
@@ -21,6 +24,8 @@ export default function StatsSummaryCard({
   selectedEdital,
   selectedSubjects,
   numberOfQuestions,
+  showEdital = true,
+  quizMode,
   isLoading,
   error,
   onStart,
@@ -45,7 +50,7 @@ export default function StatsSummaryCard({
   const subjectsText = formatSubjects(selectedSubjects);
 
   const statsData = [
-    {
+    ...(showEdital ? [{
       label: "Edital",
       value: selectedEdital === null
         ? "Todos os Editais"
@@ -54,7 +59,7 @@ export default function StatsSummaryCard({
       isExpandable: false,
       onEdit: onEditEdital,
       editLabel: "editar edital",
-    },
+    }] : []),
     {
       label: "Assunto(s)",
       value: subjectsText,
@@ -78,6 +83,11 @@ export default function StatsSummaryCard({
       <div className={styles.description}>
         Resumo da configuração do seu simulado
       </div>
+      {quizMode && (
+        <p className={styles.modeSummary}>
+          Modo: {quizMode === "exam" ? "Prova" : "Estudo"}
+        </p>
+      )}
       <div className={styles.scrollContainer}>
         {statsData.map((stat, index) => (
           <div 

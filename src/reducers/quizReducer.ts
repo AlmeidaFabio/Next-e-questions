@@ -1,8 +1,9 @@
 import { QuizActions } from "@/types/QuizActions";
 import { QuizState } from "@/types/QuizState";
 
-const calculateElapsedTime = (startTime: number | null): number => {
-  return startTime ? Date.now() - startTime : 0;
+const accumulateElapsedTime = (elapsedTime: number, timerStartedAt: number | null): number => {
+  if (timerStartedAt === null) return elapsedTime;
+  return elapsedTime + Math.max(0, Date.now() - timerStartedAt);
 };
 
 const generateQuizId = (): string => {
@@ -20,6 +21,9 @@ export const initialState: QuizState = {
   results: {},
   startTime: null,
   elapsedTime: 0,
+  timerStartedAt: null,
+  quizMode: "study",
+  markedQuestions: {},
   finished: false,
   id: ""
 };
@@ -34,7 +38,8 @@ export function quizReducer(state: QuizState, action: QuizActions): QuizState {
         answerOptionIds: {},
         results: {},
         currentQuestionIndex: 0,
-        score: 0
+        score: 0,
+        markedQuestions: {},
       };
 
     case "START_QUIZ":
@@ -49,20 +54,26 @@ export function quizReducer(state: QuizState, action: QuizActions): QuizState {
         results: {},
         startTime: Date.now(),
         elapsedTime: 0,
+        timerStartedAt: null,
+        quizMode: action.payload.quizMode ?? "study",
+        markedQuestions: {},
+        finished: false,
         id: generateQuizId(),
       };
 
     case "ANSWER_QUESTION": {
       const questionIndex = action.payload.questionIndex;
       const { result } = action.payload;
+      const previousResult = state.results[questionIndex];
+      const previousScore = previousResult?.correct ? 1 : 0;
+      const currentScore = result.correct ? 1 : 0;
 
       return {
         ...state,
-        score: result.correct ? state.score + 1 : state.score,
+        score: Math.max(0, state.score + currentScore - previousScore),
         answers: { ...state.answers, [questionIndex]: action.payload.option },
         answerOptionIds: { ...state.answerOptionIds, [questionIndex]: action.payload.optionId },
         results: { ...state.results, [questionIndex]: result },
-        elapsedTime: calculateElapsedTime(state.startTime)
       };
     }
 
@@ -70,36 +81,70 @@ export function quizReducer(state: QuizState, action: QuizActions): QuizState {
       return {
         ...state,
         currentQuestionIndex: state.currentQuestionIndex + 1,
-        elapsedTime: calculateElapsedTime(state.startTime)
       };
 
     case "GO_TO_QUESTION":
       return {
         ...state,
         currentQuestionIndex: action.payload.index,
-        elapsedTime: calculateElapsedTime(state.startTime)
       };
 
     case "RESET_QUIZ":
       return { ...initialState };
 
     case "TICK":
+      if (state.timerStartedAt === null) return state;
       return {
         ...state,
-        elapsedTime: calculateElapsedTime(state.startTime)
+        elapsedTime: accumulateElapsedTime(state.elapsedTime, state.timerStartedAt),
+        timerStartedAt: Date.now(),
       };
+
+    case "START_TIMER":
+      if (state.finished || state.timerStartedAt !== null) return state;
+      return {
+        ...state,
+        timerStartedAt: Date.now(),
+      };
+
+    case "PAUSE_TIMER":
+      if (state.timerStartedAt === null) return state;
+      return {
+        ...state,
+        elapsedTime: accumulateElapsedTime(state.elapsedTime, state.timerStartedAt),
+        timerStartedAt: null,
+      };
+
+    case "TOGGLE_MARK_QUESTION": {
+      const index = action.payload.questionIndex;
+      const markedQuestions = { ...state.markedQuestions };
+
+      if (markedQuestions[index]) {
+        delete markedQuestions[index];
+      } else {
+        markedQuestions[index] = true;
+      }
+
+      return {
+        ...state,
+        markedQuestions,
+      };
+    }
 
     case "FINISH_QUIZ":
       return {
         ...state,
         finished: true,
-        elapsedTime: calculateElapsedTime(state.startTime)
+        elapsedTime: accumulateElapsedTime(state.elapsedTime, state.timerStartedAt),
+        timerStartedAt: null,
       };
 
     case "RESTORE_PROGRESS":
       return {
         ...initialState,
         ...action.payload,
+        timerStartedAt: null,
+        finished: action.payload.finished ?? false,
       };
 
     default:

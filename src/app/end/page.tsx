@@ -110,7 +110,7 @@ function EndContent() {
         }
       }
 
-      const started = startRetry(wrongQuestions);
+      const started = startRetry(wrongQuestions, state.quizMode);
       if (!started) setIsRetrying(false);
     } catch {
       setIsRetrying(false);

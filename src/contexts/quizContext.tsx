@@ -25,6 +25,11 @@ export function QuizProvider({ children }: ProviderType) {
   const { user } = useAuth();
   const userId = user?.id;
   const restoredUserIdRef = useRef<string | null>(null);
+  const stateRef = useRef(state);
+
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
 
   // Restaura o simulado do usuário atual e limpa o estado ao trocar de conta.
   useEffect(() => {
@@ -68,7 +73,19 @@ export function QuizProvider({ children }: ProviderType) {
   }, [userId]);
 
   // Persistência automática com debounce. O timer (TICK) não dispara gravações.
-  const { id, questions, answers, currentQuestionIndex, finished, startTime } = state;
+  const {
+    id,
+    questions,
+    answers,
+    currentQuestionIndex,
+    finished,
+    startTime,
+    markedQuestions,
+    quizMode,
+    timerStartedAt,
+  } = state;
+  const timerRunning = timerStartedAt !== null;
+
   useEffect(() => {
     if (!userId || !id || restoredUserIdRef.current !== userId) return;
 
@@ -85,9 +102,58 @@ export function QuizProvider({ children }: ProviderType) {
     }, 700);
 
     return () => window.clearTimeout(timeout);
-    // elapsedTime muda a cada segundo; incluí-lo faria o debounce nunca disparar.
+    // elapsedTime e timerStartedAt mudam a cada tick; usamos timerRunning para
+    // persistir o início/pausa sem gravar a cada segundo.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userId, id, questions, answers, currentQuestionIndex, finished, startTime]);
+  }, [
+    userId,
+    id,
+    questions,
+    answers,
+    currentQuestionIndex,
+    finished,
+    startTime,
+    markedQuestions,
+    quizMode,
+    timerRunning,
+  ]);
+
+  // Salva o cronômetro atual periodicamente enquanto o simulado está ativo.
+  useEffect(() => {
+    if (!userId || !id || !timerRunning || finished) return;
+
+    const interval = window.setInterval(() => {
+      const current = stateRef.current;
+      if (current.id && current.questions.length > 0) {
+        StorageService.saveCurrentQuizSync(userId, {
+          ...current,
+          answerOptionIds: current.answerOptionIds ?? {},
+          results: current.results ?? {},
+        });
+      }
+    }, 10_000);
+
+    return () => window.clearInterval(interval);
+  }, [userId, id, timerRunning, finished]);
+
+  // Garante a gravação do tempo ativo também ao fechar ou sair da página.
+  useEffect(() => {
+    if (!userId) return;
+
+    const handlePageHide = () => {
+      const current = stateRef.current;
+      if (!current.id || current.questions.length === 0) return;
+
+      StorageService.saveCurrentQuizSync(userId, {
+        ...current,
+        answerOptionIds: current.answerOptionIds ?? {},
+        results: current.results ?? {},
+      });
+    };
+
+    window.addEventListener("pagehide", handlePageHide);
+    return () => window.removeEventListener("pagehide", handlePageHide);
+  }, [userId]);
 
   return (
     <QuizContext.Provider value={{

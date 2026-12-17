@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { AppShell } from "@/components/AppShell";
 import { QuizStepProgress } from "@/components/QuizStepProgress";
+import StudyModeSelector, { StudyMode } from "@/components/StudyModeSelector";
+import QuizModeSelector from "@/components/QuizModeSelector";
 import EditalSelector from "@/components/EditalSelector";
 import SubjectSelector from "@/components/SubjectSelector";
 import QuestionNumberSelector from "@/components/QuestionNumberSelector";
@@ -13,9 +15,11 @@ import editalService from "@/services/editalService";
 import questionService from "@/services/questionService";
 import { authService } from "@/services/authService";
 import { Edital } from "@/types/Question";
+import { QuizMode } from "@/types/QuizState";
 import styles from "../page.module.css";
 
 const QUESTION_OPTIONS = [10, 20, 30, 40, 50];
+type StudyStage = "mode" | "edital" | "subjects" | "quantity" | "quizMode" | "review";
 
 export default function StartPage() {
   const quizCtx = useQuiz();
@@ -27,7 +31,9 @@ export default function StartPage() {
   const [editaisError, setEditaisError] = useState("");
   const [selectedSubjects, setSelectedSubjects] = useState<string[]>([]);
   const [numberOfQuestions, setNumberOfQuestions] = useState<number>(10);
-  const [step, setStep] = useState<number>(1);
+  const [mode, setMode] = useState<StudyMode | null>(null);
+  const [quizMode, setQuizMode] = useState<QuizMode>("study");
+  const [stage, setStage] = useState<StudyStage>("mode");
   const [isLoading, setIsLoading] = useState(false);
   const [loadError, setLoadError] = useState("");
 
@@ -60,7 +66,7 @@ export default function StartPage() {
       }
 
       const selectedQuestions = await questionService.startQuiz({
-        editalId: selectedEdital?.id ?? null,
+        editalId: mode === "edital" ? (selectedEdital?.id ?? null) : null,
         subjects: selectedSubjects,
         questionCount: numberOfQuestions,
       }, token);
@@ -76,7 +82,11 @@ export default function StartPage() {
       });
       quizCtx.dispatch({
         type: "START_QUIZ",
-        payload: { edital: selectedEdital ?? null, subjects: selectedSubjects }
+        payload: {
+          edital: mode === "edital" ? (selectedEdital ?? null) : null,
+          subjects: selectedSubjects,
+          quizMode,
+        }
       });
       router.push("/question");
     } catch {
@@ -98,22 +108,68 @@ export default function StartPage() {
     setLoadError("");
   };
 
+  const handleSelectMode = (nextMode: StudyMode) => {
+    if (nextMode !== mode) {
+      setSelectedEdital(undefined);
+      setSelectedSubjects([]);
+    }
+
+    setMode(nextMode);
+    setLoadError("");
+    setStage(nextMode === "edital" ? "edital" : "subjects");
+  };
+
+  const handleBackToMode = () => {
+    setLoadError("");
+    setStage("mode");
+  };
+
+  const progressSteps = mode === "edital"
+    ? ["Tipo de estudo", "Edital", "Assuntos", "Quantidade", "Modo", "Revisão"]
+    : ["Tipo de estudo", "Assuntos", "Quantidade", "Modo", "Revisão"];
+
+  const progressStep = (() => {
+    switch (stage) {
+      case "mode":
+        return 1;
+      case "edital":
+        return 2;
+      case "subjects":
+        return mode === "edital" ? 3 : 2;
+      case "quantity":
+        return mode === "edital" ? 4 : 3;
+      case "quizMode":
+        return mode === "edital" ? 5 : 4;
+      case "review":
+        return mode === "edital" ? 6 : 5;
+    }
+  })();
+
   return (
     <ProtectedRoute>
       <AppShell>
-        <main id="conteudo" className={styles.container}>
+        <main id="conteudo" className={`${styles.container} ${styles.startShell}`}>
           <div className={styles.backgroundGradient}>
             <div className={styles.header}>
               <h1 className={styles.pageTitle}>
                 Monte seu Simulado
               </h1>
             </div>
-            <QuizStepProgress currentStep={step} />
+            <QuizStepProgress currentStep={progressStep} steps={progressSteps} />
             <div className={styles.buttonSection}>
-              {step === 1 && (
+              {stage === "mode" && (
+                <StudyModeSelector
+                  onSelect={handleSelectMode}
+                />
+              )}
+
+              {stage === "edital" && mode === "edital" && (
                 editaisLoading ? (
                   <div className={styles.selectionState} role="status" aria-live="polite">
                     Carregando editais...
+                    <button className={styles.stateBackButton} onClick={handleBackToMode} type="button">
+                      Voltar
+                    </button>
                   </div>
                 ) : editaisError ? (
                   <div className={styles.selectionState} role="alert">
@@ -121,66 +177,84 @@ export default function StartPage() {
                     <button className={styles.retryButton} onClick={() => void loadEditais()} type="button">
                       Tentar novamente
                     </button>
+                    <button className={styles.stateBackButton} onClick={handleBackToMode} type="button">
+                      Voltar
+                    </button>
                   </div>
                 ) : (
                   <EditalSelector
                     editais={editais}
                     selectedEdital={selectedEdital}
                     onSelectEdital={handleSelectEdital}
-                    onConclude={() => setStep(2)}
+                    onConclude={() => setStage("subjects")}
+                    onBack={handleBackToMode}
                   />
                 )
               )}
               
-              {step === 2 && (
+              {stage === "subjects" && (
                 <SubjectSelector
                   selectedSubjects={selectedSubjects}
                   onSubjectsChange={setSelectedSubjects}
-                  editalId={selectedEdital?.id ?? null}
-                  onConclude={() => setStep(3)}
+                  editalId={mode === "edital" ? (selectedEdital?.id ?? null) : null}
+                  onConclude={() => setStage("quantity")}
                   onBack={() => {
                     setLoadError("");
-                    setStep(1);
+                    setStage(mode === "edital" ? "edital" : "mode");
                   }}
                 />
               )}
               
-              {step === 3 && (
+              {stage === "quantity" && (
                 <QuestionNumberSelector
                   numberOfQuestions={numberOfQuestions}
                   setNumberOfQuestions={setNumberOfQuestions}
                   options={QUESTION_OPTIONS}
-                  onConclude={() => setStep(4)}
+                  onConclude={() => setStage("quizMode")}
                   onBack={() => {
                     setLoadError("");
-                    setStep(2);
+                    setStage("subjects");
                   }}
                 />
               )}
               
-              {step === 4 && (
+              {stage === "quizMode" && (
+                <QuizModeSelector
+                  selectedMode={quizMode}
+                  onSelect={setQuizMode}
+                  onBack={() => {
+                    setLoadError("");
+                    setStage("quantity");
+                  }}
+                  onContinue={() => setStage("review")}
+                />
+              )}
+
+              {stage === "review" && (
                 <StatsSummaryCard
                   selectedEdital={selectedEdital}
                   selectedSubjects={selectedSubjects}
                   numberOfQuestions={numberOfQuestions}
+                  quizMode={quizMode}
+                  showEdital={mode === "edital"}
                   isLoading={isLoading}
                   error={loadError}
                   onStart={handleStartQuiz}
                   onBack={() => {
                     setLoadError("");
-                    setStep(3);
+                    setStage("quizMode");
                   }}
                   onEditEdital={() => {
                     setLoadError("");
-                    setStep(1);
+                    setStage("edital");
                   }}
                   onEditSubjects={() => {
                     setLoadError("");
-                    setStep(2);
+                    setStage("subjects");
                   }}
                   onEditQuestions={() => {
                     setLoadError("");
-                    setStep(3);
+                    setStage("quantity");
                   }}
                 />
               )}

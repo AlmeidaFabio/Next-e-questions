@@ -116,6 +116,23 @@ function toApiQuiz(quiz: SavedQuiz): Record<string, unknown> {
 
 // Serviço de Storage
 export class StorageService {
+  private static quizWriteQueues = new Map<string, Promise<void>>();
+
+  private static runQuizWrite(userId: string, operation: () => Promise<void>): Promise<void> {
+    const previous = this.quizWriteQueues.get(userId) ?? Promise.resolve();
+    const result = previous.catch(() => undefined).then(operation);
+    const tail = result.catch(() => undefined);
+    this.quizWriteQueues.set(userId, tail);
+
+    void tail.finally(() => {
+      if (this.quizWriteQueues.get(userId) === tail) {
+        this.quizWriteQueues.delete(userId);
+      }
+    });
+
+    return result;
+  }
+
   // Carregar dados do usuário
   static async loadUserStats(userId: string): Promise<UserStats> {
     try {
@@ -243,6 +260,10 @@ export class StorageService {
   }
 
   private static async migrateLegacyQuizzes(userId: string, token: string): Promise<void> {
+    return this.runQuizWrite(userId, () => this.performMigrateLegacyQuizzes(userId, token));
+  }
+
+  private static async performMigrateLegacyQuizzes(userId: string, token: string): Promise<void> {
     const migrationKey = `saved_quizzes_migrated_${userId}`;
     if (localStorage.getItem(migrationKey) === 'true') return;
 
@@ -254,6 +275,10 @@ export class StorageService {
   }
 
   private static async syncPendingQuizzes(userId: string, token: string): Promise<void> {
+    return this.runQuizWrite(userId, () => this.performSyncPendingQuizzes(userId, token));
+  }
+
+  private static async performSyncPendingQuizzes(userId: string, token: string): Promise<void> {
     for (const quiz of readPendingQuizzes(userId)) {
       await apiService.post<SavedQuiz>('/quizzes', toApiQuiz(quiz), token);
       writePendingQuizzes(userId, readPendingQuizzes(userId).filter(item => item.id !== quiz.id));
@@ -287,6 +312,25 @@ export class StorageService {
       localStorage.setItem(key, JSON.stringify(quizzes));
     } catch (error) {
       console.error('Error saving current quiz:', error);
+    }
+  }
+
+  // Versão síncrona usada em pagehide e gravações periódicas do cronômetro.
+  static saveCurrentQuizSync(userId: string, quizState: Partial<QuizState>): void {
+    try {
+      if (!quizState.id) return;
+      const key = getUserKey(STORAGE_KEYS.CURRENT_QUIZZES, userId);
+      const raw = localStorage.getItem(key);
+      const quizzes: Partial<QuizState>[] = raw ? JSON.parse(raw) : [];
+      const idx = quizzes.findIndex(quiz => quiz.id === quizState.id);
+      if (idx !== -1) {
+        quizzes[idx] = quizState;
+      } else {
+        quizzes.unshift(quizState);
+      }
+      localStorage.setItem(key, JSON.stringify(quizzes));
+    } catch (error) {
+      console.error('Error saving current quiz synchronously:', error);
     }
   }
 

@@ -3,12 +3,13 @@ import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useQuiz } from "@/hooks/useQuiz";
 import { Question } from "@/types/Question";
+import { QuizMode } from "@/types/QuizState";
 
 export function useRetryQuiz() {
   const { dispatch } = useQuiz();
   const router = useRouter();
 
-  return useCallback((questions: Question[]) => {
+  return useCallback((questions: Question[], quizMode: QuizMode = "study") => {
     const sanitizedQuestions: Question[] = questions
       .filter(question => question.options?.length > 0)
       .map(question => ({
@@ -34,7 +35,7 @@ export function useRetryQuiz() {
     });
     dispatch({
       type: "START_QUIZ",
-      payload: { edital: null, subjects },
+      payload: { edital: null, subjects, quizMode },
     });
     router.push("/question");
     return true;
