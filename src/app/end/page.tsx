@@ -1,8 +1,9 @@
 "use client";
-import React, { ReactNode, useEffect } from 'react';
+import React, { ReactNode, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { FaCheckCircle, FaClock, FaListAlt, FaRedoAlt, FaSmile, FaThumbsUp, FaTimesCircle, FaTrophy } from 'react-icons/fa';
 import { useQuiz } from '@/hooks/useQuiz';
+import { useRetryQuiz } from '@/hooks/useRetryQuiz';
 import { useAuth } from '@/contexts/authContext';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { AppShell } from '@/components/AppShell';
@@ -23,12 +24,21 @@ export default function EndPage() {
 function EndContent() {
   const router = useRouter();
   const { state, dispatch } = useQuiz();
+  const startRetry = useRetryQuiz();
   const { user } = useAuth();
+  const [isRetrying, setIsRetrying] = useState(false);
   
   // Calculate quiz statistics
   const totalQuestions = state.questions.length;
   const correctAnswers = state.score;
   const wrongAnswers = totalQuestions - correctAnswers;
+  const wrongQuestions = state.questions.filter((question, index) => {
+    const result = state.results?.[index];
+    if (result) return !result.correct;
+
+    const selected = state.answers[index];
+    return selected !== undefined && question.answer !== undefined && selected !== question.answer;
+  });
   const percentage = totalQuestions > 0 ? Math.round((correctAnswers / totalQuestions) * 100) : 0;
   
   // Get performance level and message
@@ -84,6 +94,27 @@ function EndContent() {
     }
 
     router.push(`/quiz-details?id=${encodeURIComponent(state.id)}`);
+  }
+
+  async function handleRetryWrong() {
+    if (wrongQuestions.length === 0 || isRetrying) return;
+    setIsRetrying(true);
+
+    const previousQuizId = state.id;
+
+    try {
+      if (user?.id) {
+        await StorageService.saveQuiz(user.id, state);
+        if (previousQuizId) {
+          await StorageService.removeCurrentQuiz(user.id, previousQuizId);
+        }
+      }
+
+      const started = startRetry(wrongQuestions);
+      if (!started) setIsRetrying(false);
+    } catch {
+      setIsRetrying(false);
+    }
   }
 
   if (totalQuestions === 0) {
@@ -143,6 +174,17 @@ function EndContent() {
           <button className={styles.secondaryButton} onClick={handleReviewAnswers} type="button">
             Revisar respostas
           </button>
+          {wrongQuestions.length > 0 && (
+            <button
+              className={styles.retryButton}
+              onClick={handleRetryWrong}
+              disabled={isRetrying}
+              type="button"
+            >
+              <FaRedoAlt aria-hidden="true" />
+              {isRetrying ? "Preparando..." : "Refazer erradas"}
+            </button>
+          )}
           <button className={styles.secondaryButton} onClick={handleViewStats} type="button">
             Ver Estatísticas
           </button>

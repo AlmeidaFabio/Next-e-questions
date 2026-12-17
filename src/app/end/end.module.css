@@ -147,6 +147,26 @@
   background: linear-gradient(135deg, #166534, #14532d);
 }
 
+.retryButton {
+  composes: buttonBase;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--gradient-button);
+  color: #ffffff;
+}
+
+.retryButton:hover {
+  filter: brightness(1.08);
+}
+
+.retryButton:disabled {
+  opacity: 0.65;
+  cursor: wait;
+  transform: none;
+}
+
 /* Botão secundário */
 .secondaryButton {
   composes: buttonBase;

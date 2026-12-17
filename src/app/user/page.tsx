@@ -7,7 +7,7 @@ import { AppShell } from '@/components/AppShell';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { StorageService } from '@/services/storageService';
 import { formatDuration } from '@/utils/timeUtils';
-import { FaChartBar, FaCog, FaHistory, FaHourglassHalf, FaSignOutAlt } from 'react-icons/fa';
+import { FaBookOpen, FaChartBar, FaCog, FaHistory, FaHourglassHalf, FaSignOutAlt } from 'react-icons/fa';
 import styles from './user.module.css';
 
 export default function UserPage() {
@@ -43,6 +43,14 @@ export default function UserPage() {
       icon: <FaHistory />,
       color: '#6366f1',
       onPress: () => router.push('/history'),
+    },
+    {
+      id: 'notebook',
+      title: 'Caderno de Erros',
+      subtitle: 'Revise as questões que você errou',
+      icon: <FaBookOpen />,
+      color: '#8b5cf6',
+      onPress: () => router.push('/notebook'),
     },
     {
       id: 'in-progress',

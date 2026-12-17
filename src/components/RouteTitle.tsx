@@ -11,6 +11,7 @@ const ROUTE_TITLES: Record<string, string> = {
   "/end": "Resultado do simulado — Edital em Questão",
   "/history": "Histórico — Edital em Questão",
   "/in-progress": "Simulados em andamento — Edital em Questão",
+  "/notebook": "Caderno de erros — Edital em Questão",
   "/quiz-details": "Detalhes do simulado — Edital em Questão",
   "/stats": "Estatísticas — Edital em Questão",
   "/user": "Meu perfil — Edital em Questão",
