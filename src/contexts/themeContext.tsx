@@ -9,30 +9,61 @@ export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
   const [theme, setTheme] = useState('light');
   const [mounted, setMounted] = useState(false);
 
-  // Carrega o tema salvo no localStorage na montagem do componente
+  // Define o tema inicial: preferência salva ou preferência do sistema operacional
   useEffect(() => {
-    const savedTheme = localStorage.getItem('theme');
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    
-    if (savedTheme) {
-      setTheme(savedTheme);
-    } else if (prefersDark) {
-      setTheme('dark');
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+
+    let savedTheme: string | null = null;
+    try {
+      savedTheme = localStorage.getItem('theme');
+    } catch {
+      savedTheme = null;
     }
-    
+
+    const systemTheme = media.matches ? 'dark' : 'light';
+    const initialTheme = savedTheme === 'light' || savedTheme === 'dark'
+      ? savedTheme
+      : systemTheme;
+
+    setTheme(initialTheme);
+    document.documentElement.setAttribute('data-theme', initialTheme);
     setMounted(true);
+
+    // Enquanto o usuário não escolher um tema, acompanha o tema do sistema
+    const handleSystemThemeChange = (event: MediaQueryListEvent) => {
+      let hasSavedPreference = false;
+      try {
+        hasSavedPreference = localStorage.getItem('theme') !== null;
+      } catch {
+        hasSavedPreference = false;
+      }
+
+      if (!hasSavedPreference) {
+        setTheme(event.matches ? 'dark' : 'light');
+      }
+    };
+
+    media.addEventListener('change', handleSystemThemeChange);
+    return () => media.removeEventListener('change', handleSystemThemeChange);
   }, []);
 
   // Aplica o tema no documento sempre que mudar
   useEffect(() => {
     if (mounted) {
       document.documentElement.setAttribute('data-theme', theme);
-      localStorage.setItem('theme', theme);
     }
   }, [theme, mounted]);
 
   const toggleTheme = () => {
-    setTheme(prev => prev === 'light' ? 'dark' : 'light');
+    setTheme(prev => {
+      const nextTheme = prev === 'light' ? 'dark' : 'light';
+      try {
+        localStorage.setItem('theme', nextTheme);
+      } catch {
+        // Se o armazenamento não estiver disponível, mantém a troca apenas na sessão
+      }
+      return nextTheme;
+    });
   };
 
   // Evita flash de conteúdo incorreto durante a hidratação

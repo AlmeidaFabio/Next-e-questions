@@ -9,7 +9,7 @@ interface PublicRouteProps {
   redirectTo?: string;
 }
 
-export function PublicRoute({ children, redirectTo = '/' }: PublicRouteProps) {
+export function PublicRoute({ children, redirectTo = '/start' }: PublicRouteProps) {
   const { user, isLoading, isInitialized } = useAuth();
   const router = useRouter();
 

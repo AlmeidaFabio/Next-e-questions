@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/contexts/authContext";
 import { PublicRoute } from "@/components/PublicRoute";
-import ThemeToggle from "@/components/ThemeToggle";
 import styles from "../login/page.module.css";
 import { IoLockClosed, IoMailOutline, IoEyeOutline, IoEyeOffOutline, IoAlertCircle, IoPersonOutline } from "react-icons/io5";
 
@@ -88,15 +87,12 @@ export default function RegisterPage() {
       return;
     }
 
-    router.push("/");
+    router.push("/start");
   };
 
   return (
     <PublicRoute>
       <main id="conteudo" className={styles.container}>
-        <div className={styles.themeCorner}>
-          <ThemeToggle />
-        </div>
         <form className={styles.form} onSubmit={handleRegister} autoComplete="on" noValidate>
           <div className={styles.header}>
             <div className={styles.logoContainer}>
