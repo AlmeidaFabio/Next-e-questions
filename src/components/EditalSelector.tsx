@@ -2,6 +2,7 @@ import React from "react";
 import { FaArrowRight, FaCheck } from "react-icons/fa";
 import styles from "./EditalSelector.module.css";
 import { Edital } from "@/types/Question";
+import { formatTitleCase } from "@/utils/formatLabel";
 
 interface EditalSelectorProps {
   editais: Edital[];
@@ -13,7 +14,9 @@ interface EditalSelectorProps {
 export default function EditalSelector({ editais, selectedEdital, onSelectEdital, onConclude }: EditalSelectorProps) {
   const editalOptions = [
     { id: null, title: 'Todos os Editais', description: 'Questões de todos os editais disponíveis' }, 
-    ...[...editais].sort((a, b) => a.title.localeCompare(b.title, 'pt-BR'))
+    ...[...editais].sort((a, b) =>
+      formatTitleCase(a.title).localeCompare(formatTitleCase(b.title), 'pt-BR')
+    )
   ];
 
   return (
@@ -39,7 +42,7 @@ export default function EditalSelector({ editais, selectedEdital, onSelectEdital
                 <div className={styles.cardContent}>
                   <div className={styles.cardHeader}>
                     <span className={styles.editalTitle}>
-                      {edital.title}
+                      {formatTitleCase(edital.title)}
                     </span>
                     {isSelected && (
                       <div className={styles.checkContainer}>

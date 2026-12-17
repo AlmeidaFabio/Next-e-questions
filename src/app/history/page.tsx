@@ -7,6 +7,7 @@ import { AppShell } from '@/components/AppShell';
 import { StorageService } from '@/services/storageService';
 import { SavedQuiz } from '@/types/Storage';
 import { formatTime } from '@/utils/timeUtils';
+import { formatTitleCase } from '@/utils/formatLabel';
 import { FaHistory } from 'react-icons/fa';
 import styles from './history.module.css';
 
@@ -107,7 +108,7 @@ function HistoryContent() {
                     <span className={styles['history-quiz-time']}>Tempo: {time}</span>
                     {quiz.subjects.length > 0 && (
                       <span className={styles['history-quiz-subjects']}>
-                        Disciplinas: {quiz.subjects.join(", ")}
+                        Disciplinas: {quiz.subjects.map(formatTitleCase).join(", ")}
                       </span>
                     )}
                   </div>

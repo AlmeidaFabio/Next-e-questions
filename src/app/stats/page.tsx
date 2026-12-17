@@ -7,6 +7,7 @@ import { AppShell } from '@/components/AppShell';
 import { StorageService } from '@/services/storageService';
 import { UserStats } from '@/types/Storage';
 import { formatDuration } from '@/utils/timeUtils';
+import { formatTitleCase } from '@/utils/formatLabel';
 import { FaBullseye, FaChartBar, FaClock, FaListAlt } from 'react-icons/fa';
 
 import styles from './stats.module.css';
@@ -112,7 +113,7 @@ export default function StatsPage() {
               <h3 className={styles.sectionTitle}>Progresso por Disciplina</h3>
               {Object.entries(stats.subjectsProgress).map(([subject, progress]) => (
                 <div key={subject} className={styles.subjectItem}>
-                  <span className={styles.subjectName}>{subject}</span>
+                  <span className={styles.subjectName}>{formatTitleCase(subject)}</span>
                   <span className={styles.subjectProgress}>
                     {progress.averageScore}% ({progress.correctAnswers}/{progress.totalQuestions})
                   </span>

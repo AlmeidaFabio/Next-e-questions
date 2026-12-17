@@ -2,6 +2,7 @@ import React from "react";
 import { FaBookOpen, FaClipboardList, FaListOl, FaPlay } from "react-icons/fa";
 import styles from "./StatsSummaryCard.module.css";
 import { Edital } from "@/types/Question";
+import { formatTitleCase } from "@/utils/formatLabel";
 
 interface StatsSummaryCardProps {
   selectedEdital: Edital | null | undefined;
@@ -30,12 +31,13 @@ export default function StatsSummaryCard({
 }: StatsSummaryCardProps) {
   // Função para formatar a exibição dos assuntos
   const formatSubjects = (subjects: string[]) => {
-    if (subjects.length === 0) return "Todos";
-    if (subjects.length === 1) return subjects[0];
-    if (subjects.length <= 3) return subjects.join(", ");
+    const normalizedSubjects = subjects.map(formatTitleCase);
+    if (normalizedSubjects.length === 0) return "Todos";
+    if (normalizedSubjects.length === 1) return normalizedSubjects[0];
+    if (normalizedSubjects.length <= 3) return normalizedSubjects.join(", ");
     
     // Para muitos assuntos, quebra em linhas
-    return subjects.join(", ");
+    return normalizedSubjects.join(", ");
   };
 
   // Determina se há múltiplos assuntos
@@ -45,7 +47,9 @@ export default function StatsSummaryCard({
   const statsData = [
     {
       label: "Edital",
-      value: selectedEdital === null ? "Todos os Editais" : selectedEdital?.title || "-",
+      value: selectedEdital === null
+        ? "Todos os Editais"
+        : formatTitleCase(selectedEdital?.title || "-"),
       icon: <FaClipboardList />,
       isExpandable: false,
       onEdit: onEditEdital,

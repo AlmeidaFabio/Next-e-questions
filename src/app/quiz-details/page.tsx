@@ -7,6 +7,7 @@ import { AppShell } from "@/components/AppShell";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { StorageService } from "@/services/storageService";
 import { formatTime } from "@/utils/timeUtils";
+import { formatTitleCase } from "@/utils/formatLabel";
 import styles from "./quiz-details.module.css";
 import { SavedQuiz } from "@/types/Storage";
 
@@ -131,7 +132,9 @@ function QuizDetailsContent() {
           {quiz.subjects && quiz.subjects.length > 0 && (
             <div className={styles.detailItem}>
               <span className={styles.detailLabel}>Disciplinas</span>
-              <span className={styles.detailValue}>{quiz.subjects.join(", ")}</span>
+              <span className={styles.detailValue}>
+                {quiz.subjects.map(formatTitleCase).join(", ")}
+              </span>
             </div>
           )}
         </div>

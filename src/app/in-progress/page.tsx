@@ -8,6 +8,7 @@ import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { StorageService } from '@/services/storageService';
 import { QuizState } from '@/types/QuizState';
 import { formatTime } from '@/utils/timeUtils';
+import { formatTitleCase } from '@/utils/formatLabel';
 import { FaHourglassHalf } from 'react-icons/fa';
 import styles from '../history/history.module.css';
 
@@ -124,7 +125,7 @@ function InProgressContent() {
                     </span>
                     {quiz.selectedSubjects && quiz.selectedSubjects.length > 0 && (
                       <span className={styles['history-quiz-subjects']}>
-                        Disciplinas: {quiz.selectedSubjects.join(", ")}
+                        Disciplinas: {quiz.selectedSubjects.map(formatTitleCase).join(", ")}
                       </span>
                     )}
                   </div>

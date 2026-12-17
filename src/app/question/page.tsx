@@ -5,6 +5,7 @@ import { useAuth } from "@/contexts/authContext";
 import { useRouter } from "next/navigation";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { formatTime } from "@/utils/timeUtils";
+import { formatTitleCase } from "@/utils/formatLabel";
 import { authService } from "@/services/authService";
 import questionService from "@/services/questionService";
 import ApiError from "@/utils/ApiError";
@@ -204,7 +205,9 @@ export default function QuestionPage() {
             <div className={styles.metadataRow}>
               <div className={styles.metadataItem}>
                 <span className={styles.metadataLabel}>Disciplina</span>
-                <span className={styles.metadataValue}>{quizData.currentQuestion.subject}</span>
+                <span className={styles.metadataValue}>
+                  {formatTitleCase(quizData.currentQuestion.subject)}
+                </span>
               </div>
               <div className={styles.metadataDivider} />
               <div className={styles.metadataItem}>

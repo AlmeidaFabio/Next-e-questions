@@ -4,6 +4,7 @@ import { FaBalanceScale, FaBookOpen, FaCalculator, FaFlask, FaGlobeAmericas, FaL
 import styles from "./SubjectSelector.module.css";
 import questionService from "@/services/questionService";
 import editalService from "@/services/editalService";
+import { formatTitleCase } from "@/utils/formatLabel";
 
 interface SubjectSelectorProps {
   selectedSubjects: string[];
@@ -15,8 +16,10 @@ interface SubjectSelectorProps {
 
 const subjectIcons: Record<string, IconType> = {
   Português: FaBookOpen,
+  "Língua Portuguesa": FaBookOpen,
   Matemática: FaCalculator,
   Direito: FaBalanceScale,
+  "Noções de Direito": FaBalanceScale,
   História: FaLandmark,
   Geografia: FaGlobeAmericas,
   Química: FaFlask,
@@ -50,8 +53,8 @@ export default function SubjectSelector({
         if (cancelled) return;
 
         const sortedSubjects = [...loadedSubjects].sort((a, b) => {
-          const subjectA = a || "Assunto não definido";
-          const subjectB = b || "Assunto não definido";
+          const subjectA = formatTitleCase(a) || "Assunto não definido";
+          const subjectB = formatTitleCase(b) || "Assunto não definido";
           return subjectA.localeCompare(subjectB, "pt-BR");
         });
         setSubjects(sortedSubjects);
@@ -78,8 +81,9 @@ export default function SubjectSelector({
     onSubjectsChange(newSelectedSubjects);
   };
 
-  const filteredSubjects = subjects.filter((s) =>
-    s.toLowerCase().includes(search.toLowerCase())
+  const normalizedSearch = search.trim().toLocaleLowerCase("pt-BR");
+  const filteredSubjects = subjects.filter((subject) =>
+    formatTitleCase(subject).toLocaleLowerCase("pt-BR").includes(normalizedSearch)
   );
 
   if (isLoading) {
@@ -136,7 +140,8 @@ export default function SubjectSelector({
         {filteredSubjects.length > 0 ? (
           filteredSubjects.map((subject) => {
             const isSelected = selectedSubjects.includes(subject);
-            const SubjectIcon = subjectIcons[subject] ?? FaBookOpen;
+            const normalizedSubject = formatTitleCase(subject);
+            const SubjectIcon = subjectIcons[normalizedSubject] ?? subjectIcons[subject] ?? FaBookOpen;
             return (
               <button
                 key={subject}
@@ -155,7 +160,7 @@ export default function SubjectSelector({
                       <div className={styles.subjectInfo}>
                         <span className={styles.subjectIcon} aria-hidden="true"><SubjectIcon /></span>
                         <span className={isSelected ? `${styles.subjectTitle} ${styles.selectedText}` : styles.subjectTitle}>
-                          {subject || "Assunto não definido"}
+                          {normalizedSubject || "Assunto não definido"}
                         </span>
                       </div>
                       {isSelected ? (
