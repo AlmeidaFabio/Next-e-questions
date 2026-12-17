@@ -36,33 +36,35 @@
 /* Tema claro */
 [data-theme="light"] {
   --background: #fbf8ff;
-  --foreground: #1f1238;
-  --color-primary: #f5f3ff;
-  --color-primary-hover: #ffffff;
-  --color-secondary: #fae8ff;
-  --color-background-dark: #f8f9fa;
+  --foreground: #2e1065;
+  --color-primary: #6d28d9;
+  --color-primary-hover: #5b21b6;
+  --color-secondary: #7c3aed;
+  --color-background-dark: #f4efff;
   --color-background-light: #ffffff;
-  --color-text-primary: #ffffff;
-  --color-text-secondary: #f3e8ff;
-  --color-border: #d1d5db;
-  --color-success: #4caf50;
+  --color-text-primary: #2e1065;
+  --color-text-secondary: #5b4b7a;
+  --color-border: #ddd6fe;
+  --color-success: #15803d;
   --color-error: #b91c1c;
-  --color-text-muted: rgba(255, 255, 255, 0.86);
+  --color-text-muted: rgba(46, 16, 101, 0.72);
   
   /* Gradientes específicos para tema claro */
-  --gradient-primary: linear-gradient(135deg, #7430e0 0%, #6d28d9 35%, #6d28d9 70%, #5b21b6 100%);
+  --gradient-primary: linear-gradient(135deg, #faf7ff 0%, #f5f0ff 50%, #ede6ff 100%);
+  --gradient-brand: linear-gradient(135deg, #6d28d9 0%, #5b21b6 100%);
   --gradient-button: linear-gradient(135deg, #6d28d9 0%, #1d4ed8 100%);
+  --gradient-secondary: linear-gradient(90deg, #6d28d9 0%, #1d4ed8 100%);
   
   /* Cores específicas de texto */
-  --title-color: #ffffff;
-  --subtitle-color: #f3e8ff;
+  --title-color: #3b0764;
+  --subtitle-color: #5b4b7a;
   
   /* Sombras específicas do tema claro */
-  --shadow-primary: 0 12px 24px rgba(119, 42, 220, 0.3);
-  --glass-bg: rgba(255, 255, 255, 0.1);
-  --glass-border: rgba(255, 255, 255, 0.3);
+  --shadow-primary: 0 12px 24px rgba(109, 40, 217, 0.18);
+  --glass-bg: rgba(255, 255, 255, 0.86);
+  --glass-border: rgba(109, 40, 217, 0.16);
 
-  --color-focus-outline: #fde047;
+  --color-focus-outline: #6d28d9;
   --color-selection-bg: #6d28d9;
 
   /* Superfícies claras dos formulários de autenticação */
@@ -102,7 +104,9 @@
   
   /* Gradientes específicos para tema escuro */
   --gradient-primary: linear-gradient(135deg, #09051a 0%, #150a2e 35%, #24104c 70%, #1b0b37 100%);
+  --gradient-brand: linear-gradient(135deg, #09051a 0%, #150a2e 35%, #24104c 70%, #1b0b37 100%);
   --gradient-button: linear-gradient(135deg, #7c3aed 0%, #0369a1 100%);
+  --gradient-secondary: linear-gradient(90deg, #c4b5fd 0%, #67e8f9 100%);
   
   /* Cores específicas de texto */
   --title-color: #ffffff;

@@ -601,18 +601,31 @@
   }
 }
 
-/* Modo escuro automático */
+:global([data-theme="light"]) .finishButton {
+  color: #ffffff;
+}
+
+:global([data-theme="light"]) .timeText {
+  text-shadow: none;
+}
+
+:global([data-theme="light"]) .errorMessage {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+
 @media (prefers-color-scheme: dark) {
-  .loadingCard {
+  :global([data-theme="dark"]) .loadingCard {
     background: rgba(255, 255, 255, 0.1);
     backdrop-filter: blur(15px);
   }
-  
-  .loadingText {
+
+  :global([data-theme="dark"]) .loadingText {
     color: #e2e8f0;
   }
-  
-  .navButton {
+
+  :global([data-theme="dark"]) .navButton {
     background: rgba(255, 255, 255, 0.1);
     backdrop-filter: blur(10px);
     color: #e2e8f0;

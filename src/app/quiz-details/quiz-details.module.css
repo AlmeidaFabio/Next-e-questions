@@ -308,3 +308,74 @@
     padding: 12px 4vw 10px 4vw;
   }
 } 
+
+:global([data-theme="light"]) .backButton {
+  background: #ffffff;
+  color: #3b0764;
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 2px 8px rgba(76, 29, 149, 0.06);
+}
+
+:global([data-theme="light"]) .backButton:hover {
+  background: #f5f1ff;
+}
+
+:global([data-theme="light"]) .title,
+:global([data-theme="light"]) .scoreTitle,
+:global([data-theme="light"]) .scoreValue,
+:global([data-theme="light"]) .detailValue,
+:global([data-theme="light"]) .questionTitle {
+  color: var(--color-text-primary);
+}
+
+:global([data-theme="light"]) .card,
+:global([data-theme="light"]) .questionCard {
+  background: #ffffff;
+  border-color: var(--glass-border);
+  box-shadow: 0 8px 24px rgba(76, 29, 149, 0.08);
+}
+
+:global([data-theme="light"]) .detailsSection {
+  border-top-color: var(--glass-border);
+}
+
+:global([data-theme="light"]) .detailLabel {
+  color: var(--color-text-secondary);
+}
+
+:global([data-theme="light"]) .actionButton {
+  background: var(--gradient-button);
+}
+
+:global([data-theme="light"]) .loading,
+:global([data-theme="light"]) .error {
+  color: var(--color-text-primary);
+  opacity: 1;
+}
+
+:global([data-theme="light"]) .optionItem {
+  color: var(--color-text-primary);
+  background: #faf8ff;
+}
+
+:global([data-theme="light"]) .optionItem.correct {
+  color: #166534;
+  background: #dcfce7;
+  border-color: #16a34a;
+}
+
+:global([data-theme="light"]) .optionItem.incorrect {
+  color: #991b1b;
+  background: #fee2e2;
+  border-color: #dc2626;
+}
+
+:global([data-theme="light"]) .optionItem.user {
+  border-color: var(--color-primary);
+}
+
+:global([data-theme="light"]) .explanation {
+  background: #faf8ff;
+  color: var(--color-text-secondary);
+  border-left-color: var(--color-primary);
+}

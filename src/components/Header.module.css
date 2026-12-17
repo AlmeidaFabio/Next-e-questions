@@ -2,7 +2,7 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  background: var(--gradient-primary);
+  background: var(--gradient-brand);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
@@ -67,7 +67,7 @@
   font-size: 1.1rem;
   font-weight: 800;
   letter-spacing: -0.025em;
-  color: var(--color-text-primary);
+  color: #ffffff;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
   white-space: nowrap;
   overflow: hidden;
@@ -111,7 +111,7 @@
   font-size: 1rem;
   font-weight: 600;
   text-align: center;
-  color: var(--color-text-primary);
+  color: #ffffff;
   letter-spacing: -0.01em;
   white-space: nowrap;
   overflow: hidden;
@@ -219,6 +219,24 @@
   outline: 3px solid #fde047;
   outline-offset: 3px;
   box-shadow: none;
+}
+
+.header .logo:focus-visible,
+.header button:focus-visible {
+  outline: 3px solid #fde047;
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+.navButton.iconButton {
+  width: 2.75rem;
+  padding: 0;
+}
+
+@media (min-width: 640px) {
+  .navButton.iconButton {
+    width: 3rem;
+  }
 }
 
 /* Melhorias específicas para telas muito pequenas */

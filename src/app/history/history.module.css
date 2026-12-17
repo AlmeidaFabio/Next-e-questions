@@ -229,3 +229,13 @@
     padding: 12px;
   }
 } 
+
+:global([data-theme="light"]) .history-discard-button {
+  color: #b91c1c;
+  border-color: rgba(185, 28, 28, 0.35);
+}
+
+:global([data-theme="light"]) .history-discard-button:hover {
+  background: #fef2f2;
+  border-color: #b91c1c;
+}

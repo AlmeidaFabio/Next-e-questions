@@ -392,6 +392,58 @@
   }
 }
 
+:global([data-theme="light"]) .questionCard {
+  background: var(--glass-bg);
+  border-color: var(--glass-border);
+  box-shadow: 0 8px 24px rgba(76, 29, 149, 0.08);
+}
+
+:global([data-theme="light"]) .questionText {
+  color: var(--color-text-primary);
+}
+
+:global([data-theme="light"]) .optionButton {
+  background: #ffffff;
+  border-color: var(--glass-border);
+}
+
+:global([data-theme="light"]) .optionButton:hover {
+  border-color: var(--color-primary);
+}
+
+:global([data-theme="light"]) .optionButtonSelected {
+  background: #ede9fe;
+  border-color: var(--color-primary);
+  color: var(--color-text-primary);
+}
+
+:global([data-theme="light"]) .optionButtonCorrect {
+  background: #f0fdf4;
+  border-color: #16a34a;
+  color: var(--color-text-primary);
+}
+
+:global([data-theme="light"]) .optionButtonIncorrect {
+  background: #fef2f2;
+  border-color: #dc2626;
+  color: var(--color-text-primary);
+}
+
+:global([data-theme="light"]) .text,
+:global([data-theme="light"]) .textSelected,
+:global([data-theme="light"]) .textDisabled,
+:global([data-theme="light"]) .optionButton:hover .text {
+  color: var(--color-text-primary);
+}
+
+:global([data-theme="light"]) .optionButton:focus-visible {
+  outline-color: var(--color-primary);
+}
+
+:global([data-theme="light"]) .explanationTitle {
+  color: var(--color-text-primary);
+}
+
 .explanationCard {
   background: transparent;
   border-radius: var(--radius-lg);

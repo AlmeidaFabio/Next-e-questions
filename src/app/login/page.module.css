@@ -9,13 +9,6 @@
     background-size: 200% 200%;
   }
 
-  .themeCorner {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    z-index: 5;
-  }
-  
   @keyframes gradientShift {
     0% {
       background-position: 0% 50%;
@@ -297,7 +290,8 @@
   }
   
   .buttonDisabled {
-    background: #e1e5e9;
+    background: #e5e7eb;
+    color: #4b5563;
     cursor: not-allowed;
     transform: none;
     box-shadow: none;

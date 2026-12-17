@@ -105,20 +105,6 @@
   cursor: pointer;
 }
 
-.themeCorner {
-  position: fixed;
-  top: 20px;
-  right: 20px;
-  z-index: 10;
-}
-
-@media (max-width: 768px) {
-  .themeCorner {
-    top: 16px;
-    right: 16px;
-  }
-}
-
 .startButton {
   position: relative;
   border: none;
@@ -245,7 +231,8 @@
 .motivationalSection {
   position: relative;
   z-index: 2;
-  max-width: 500px;
+  width: 100%;
+  max-width: var(--quiz-builder-width);
   padding: var(--spacing-md);
   background: var(--glass-bg);
   backdrop-filter: var(--backdrop-blur);
@@ -386,7 +373,7 @@
   
   .motivationalSection {
     padding: var(--spacing-sm);
-    margin: 0 var(--spacing-xs);
+    margin: 0;
     max-width: 100%;
   }
   
@@ -621,4 +608,39 @@
   .siteTitle {
     margin: 1rem 0 0.5rem 0;
   }
+}
+
+/* Tema claro: superfícies claras e textos escuros */
+:global([data-theme="light"]) .siteTitle,
+:global([data-theme="light"]) .subtitle,
+:global([data-theme="light"]) .pageTitle,
+:global([data-theme="light"]) .motivationalText {
+  text-shadow: none;
+}
+
+:global([data-theme="light"]) .startButtonText {
+  color: #ffffff;
+  text-shadow: none;
+}
+
+:global([data-theme="light"]) .startButtonSubtext {
+  color: rgba(255, 255, 255, 0.88);
+  text-shadow: none;
+}
+
+:global([data-theme="light"]) .motivationalSection {
+  background: #ffffff;
+}
+
+:global([data-theme="light"]) .motivationalSection::before {
+  background: none;
+}
+
+:global([data-theme="light"]) .motivationalSection:hover {
+  background: #ffffff;
+}
+
+:global([data-theme="light"]) .motivationalText {
+  color: var(--color-text-primary);
+  font-weight: 500;
 }

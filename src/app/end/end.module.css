@@ -48,7 +48,7 @@
 .performanceText {
   font-size: 1rem;
   font-weight: bold;
-  color: var(--color-text-primary);
+  color: #ffffff;
 }
 
 .performanceMessage {
@@ -140,6 +140,7 @@
 .primaryButton {
   composes: buttonBase;
   background: linear-gradient(135deg, #15803d, #166534);
+  color: #ffffff;
 }
 
 .primaryButton:hover {

@@ -239,4 +239,47 @@
     font-size: 1rem;
     padding: 10px 0;
   }
-} 
+}
+
+:global([data-theme="light"]) .container {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 12px 32px rgba(76, 29, 149, 0.08);
+}
+
+:global([data-theme="light"]) .subtitle {
+  text-shadow: none;
+}
+
+:global([data-theme="light"]) .scrollContainer {
+  background: #faf8ff;
+  scrollbar-color: rgba(109, 40, 217, 0.35) transparent;
+}
+
+:global([data-theme="light"]) .scrollContainer::-webkit-scrollbar-thumb {
+  background: rgba(109, 40, 217, 0.28);
+}
+
+:global([data-theme="light"]) .editalCard:not(.editalCardSelected) {
+  background: #ffffff;
+  color: var(--color-text-primary);
+  box-shadow: 0 2px 8px rgba(76, 29, 149, 0.06), 0 0 0 1px var(--glass-border);
+}
+
+:global([data-theme="light"]) .editalCard:not(.editalCardSelected):hover,
+:global([data-theme="light"]) .editalCard:not(.editalCardSelected):focus-visible {
+  background: #f5f1ff;
+  box-shadow: 0 4px 16px rgba(109, 40, 217, 0.12), 0 0 0 1px rgba(109, 40, 217, 0.28);
+}
+
+:global([data-theme="light"]) .editalTitle {
+  text-shadow: none;
+}
+
+:global([data-theme="light"]) .editalCardSelected .editalDescription {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+:global([data-theme="light"]) .actionButton .actionButtonSubtext {
+  color: rgba(255, 255, 255, 0.9);
+}

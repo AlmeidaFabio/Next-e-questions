@@ -75,7 +75,7 @@ export default function QuestionNumberSelector({
           type="button"
         >
           <span className={styles.buttonGradient}>
-            <span className={styles.actionButtonText}>Revisar simulado</span>
+            <span className={styles.actionButtonText}>Continuar</span>
           </span>
         </button>
       </div>

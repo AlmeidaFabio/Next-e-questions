@@ -135,11 +135,12 @@
 
 .icon {
   font-size: 24px;
-  color: var(--color-text-primary);
+  color: #ffffff;
 }
 
 .menuItemContent {
   flex: 1;
+  text-align: left;
 }
 
 .menuItemTitle {
@@ -223,7 +224,7 @@
   padding: var(--spacing-lg);
   border-radius: var(--radius-lg);
   background: linear-gradient(135deg, #b91c1c, #991b1b);
-  color: var(--color-text-primary);
+  color: #ffffff;
 }
 
 .logoutIcon {

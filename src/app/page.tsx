@@ -3,7 +3,6 @@ import React from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { useTheme } from "../hooks/useTheme";
-import ThemeToggle from "../components/ThemeToggle";
 import styles from "./page.module.css";
 import { FaArrowRight } from "react-icons/fa";
 
@@ -17,9 +16,6 @@ export default function HomePage() {
 
   return (
     <div className={`${styles.container} ${styles[theme]}`}>
-      <div className={styles.themeCorner}>
-        <ThemeToggle />
-      </div>
       <main id="conteudo" className={styles.backgroundGradient}>
         {/* Título principal */}
         <h1 className={styles.siteTitle}>

@@ -56,3 +56,8 @@
     animation: none;
   }
 }
+
+:global([data-theme="light"]) .spinner {
+  border-color: rgba(109, 40, 217, 0.22);
+  border-top-color: var(--color-primary);
+}

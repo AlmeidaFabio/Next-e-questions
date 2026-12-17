@@ -147,6 +147,7 @@
 }
 
 .statLabel {
+  display: block;
   font-size: 13px;
   color: var(--color-text-secondary, #e0e0e0);
   font-weight: 600;
@@ -156,6 +157,7 @@
 }
 
 .statValue {
+  display: block;
   font-size: 1.1rem;
   font-weight: 600;
   color: inherit;
@@ -408,4 +410,62 @@
   .loadingText {
     font-size: 1rem;
   }
+}
+
+:global([data-theme="light"]) .container {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 12px 32px rgba(76, 29, 149, 0.08);
+}
+
+:global([data-theme="light"]) .description {
+  text-shadow: none;
+}
+
+:global([data-theme="light"]) .scrollContainer {
+  background: #faf8ff;
+  scrollbar-color: rgba(109, 40, 217, 0.35) transparent;
+}
+
+:global([data-theme="light"]) .scrollContainer::-webkit-scrollbar-thumb {
+  background: rgba(109, 40, 217, 0.28);
+}
+
+:global([data-theme="light"]) .statCard {
+  background: #ffffff;
+  color: var(--color-text-primary);
+  border-color: var(--glass-border);
+}
+
+:global([data-theme="light"]) .statCard:hover {
+  background: #f5f1ff;
+  border-color: rgba(109, 40, 217, 0.28);
+}
+
+:global([data-theme="light"]) .statIcon {
+  filter: none;
+}
+
+:global([data-theme="light"]) .statEditButton {
+  color: #5b21b6;
+  border-color: rgba(109, 40, 217, 0.35);
+}
+
+:global([data-theme="light"]) .statEditButton:hover {
+  background: #ede9fe;
+  border-color: var(--color-primary);
+}
+
+:global([data-theme="light"]) .editButton {
+  background: #ffffff;
+  border-color: var(--glass-border);
+  color: var(--color-text-primary);
+  box-shadow: 0 2px 8px rgba(76, 29, 149, 0.06);
+}
+
+:global([data-theme="light"]) .editButton:hover,
+:global([data-theme="light"]) .editButton:focus-visible {
+  background: #f5f1ff;
+  border-color: rgba(109, 40, 217, 0.3);
+  color: #5b21b6;
 }

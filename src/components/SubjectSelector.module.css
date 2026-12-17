@@ -365,3 +365,69 @@
     padding: 10px 0;
   }
 }
+
+:global([data-theme="light"]) .container {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 12px 32px rgba(76, 29, 149, 0.08);
+}
+
+:global([data-theme="light"]) .description {
+  text-shadow: none;
+}
+
+:global([data-theme="light"]) .searchInput {
+  background: #ffffff;
+  color: var(--color-text-primary);
+  border-color: var(--glass-border);
+}
+
+:global([data-theme="light"]) .searchInput:focus {
+  border-color: var(--color-primary);
+}
+
+:global([data-theme="light"]) .scrollContainer {
+  background: #faf8ff;
+  scrollbar-color: rgba(109, 40, 217, 0.35) transparent;
+}
+
+:global([data-theme="light"]) .scrollContainer::-webkit-scrollbar-thumb {
+  background: rgba(109, 40, 217, 0.28);
+}
+
+:global([data-theme="light"]) .subjectCard:not(.subjectCardSelected) {
+  background: #ffffff;
+  color: var(--color-text-primary);
+  box-shadow: 0 2px 8px rgba(76, 29, 149, 0.06), 0 0 0 1px var(--glass-border);
+}
+
+:global([data-theme="light"]) .subjectCard:not(.subjectCardSelected):hover,
+:global([data-theme="light"]) .subjectCard:not(.subjectCardSelected):focus-visible {
+  background: #f5f1ff;
+  box-shadow: 0 4px 16px rgba(109, 40, 217, 0.12), 0 0 0 1px rgba(109, 40, 217, 0.28);
+}
+
+:global([data-theme="light"]) .backActionButton,
+:global([data-theme="light"]) .backButton {
+  color: #4c1d95;
+  border-color: rgba(109, 40, 217, 0.35);
+}
+
+:global([data-theme="light"]) .backActionButton:hover,
+:global([data-theme="light"]) .backButton:hover {
+  background: #f5f1ff;
+  border-color: var(--color-primary);
+}
+
+:global([data-theme="light"]) .loadingSpinner {
+  border-color: rgba(109, 40, 217, 0.22);
+  border-top-color: var(--color-primary);
+}
+
+:global([data-theme="light"]) .errorIcon {
+  color: #b91c1c;
+}
+
+:global([data-theme="light"]) .errorTitle {
+  color: var(--color-text-primary);
+}

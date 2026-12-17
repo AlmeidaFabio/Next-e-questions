@@ -118,6 +118,7 @@
   flex: 1;
 }
 .settingTitle {
+  display: block;
   font-size: 1.05rem;
   font-weight: 600;
   color: var(--color-text-primary);
@@ -127,6 +128,7 @@
   color: #fecaca;
 }
 .settingSubtitle {
+  display: block;
   font-size: 0.98rem;
   color: var(--color-text-secondary);
 }
@@ -192,3 +194,24 @@
     padding: 6px 12px;
   }
 } 
+
+:global([data-theme="light"]) .settingButton:hover,
+:global([data-theme="light"]) .settingButton:focus-visible {
+  background: #f5f1ff;
+}
+
+:global([data-theme="light"]) .dangerTitle {
+  color: #b91c1c;
+}
+
+:global([data-theme="light"]) .statusMessage {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #166534;
+}
+
+:global([data-theme="light"]) .statusError {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #991b1b;
+}

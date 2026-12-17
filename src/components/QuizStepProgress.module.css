@@ -72,3 +72,37 @@
     font-size: 0.78rem;
   }
 }
+
+:global([data-theme="light"]) .step {
+  background: #ffffff;
+  border-color: rgba(109, 40, 217, 0.22);
+  color: var(--color-text-secondary);
+  box-shadow: 0 2px 8px rgba(76, 29, 149, 0.06);
+}
+
+:global([data-theme="light"]) .number {
+  background: #ede9fe;
+  color: #5b21b6;
+}
+
+:global([data-theme="light"]) .current {
+  background: #5b21b6;
+  border-color: #5b21b6;
+  color: #ffffff;
+}
+
+:global([data-theme="light"]) .current .number {
+  background: #ffffff;
+  color: #5b21b6;
+}
+
+:global([data-theme="light"]) .completed {
+  background: #f0fdf4;
+  border-color: #86efac;
+  color: #166534;
+}
+
+:global([data-theme="light"]) .completed .number {
+  background: #15803d;
+  color: #ffffff;
+}
