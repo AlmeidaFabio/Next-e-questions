@@ -1,12 +1,18 @@
 import styles from "./QuizStepProgress.module.css";
 
-const STEPS = ["Edital", "Assuntos", "Quantidade", "Revisão"];
+const DEFAULT_STEPS = ["Edital", "Assuntos", "Quantidade", "Revisão"];
 
-export function QuizStepProgress({ currentStep }: { currentStep: number }) {
+export function QuizStepProgress({
+  currentStep,
+  steps = DEFAULT_STEPS,
+}: {
+  currentStep: number;
+  steps?: string[];
+}) {
   return (
     <nav aria-label="Etapas de montagem do simulado" className={styles.nav}>
       <ol className={styles.list}>
-        {STEPS.map((label, index) => {
+        {steps.map((label, index) => {
           const step = index + 1;
           const state = step < currentStep ? "completed" : step === currentStep ? "current" : "upcoming";
 

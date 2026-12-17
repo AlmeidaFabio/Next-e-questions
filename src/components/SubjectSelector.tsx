@@ -91,6 +91,11 @@ export default function SubjectSelector({
       <div className={styles.loadingContainer} role="status" aria-live="polite">
         <span className={styles.loadingSpinner} />
         <span className={styles.loadingText}>Carregando assuntos...</span>
+        {onBack && (
+          <button className={styles.backButton} onClick={onBack} type="button">
+            Voltar
+          </button>
+        )}
       </div>
     );
   }

@@ -23,6 +23,19 @@
   transition: background var(--transition-slow);
 }
 
+.startShell {
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+}
+
+.startShell .backgroundGradient {
+  min-height: 0;
+  flex: 1;
+}
+
 @keyframes gradientShift {
   0% {
     background-position: 0% 50%;
@@ -103,6 +116,23 @@
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
+}
+
+.stateBackButton {
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 2px solid var(--glass-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.stateBackButton:hover {
+  border-color: var(--color-primary);
+  background: rgba(124, 58, 237, 0.08);
 }
 
 .startButton {

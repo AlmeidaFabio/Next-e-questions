@@ -1,5 +1,5 @@
 .history-container {
-  min-height: 100vh;
+  min-height: 0;
   width: 100%;
   background: var(--gradient-primary);
   background-size: 200% 200%;

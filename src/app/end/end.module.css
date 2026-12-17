@@ -1,5 +1,5 @@
 .container {
-  min-height: 100vh;
+  min-height: 0;
   background: var(--gradient-primary);
   color: var(--color-text-primary);
   padding: 20px;

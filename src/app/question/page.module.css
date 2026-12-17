@@ -172,11 +172,121 @@
 /* Botões de navegação */
 .navigationButtons {
   display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
   justify-content: center;
   margin-top: 1rem;
   margin-bottom: 2rem;
   align-items: center;
+}
+
+.markButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.markButton[aria-pressed="true"] {
+  border-color: #d97706;
+  background: rgba(245, 158, 11, 0.16);
+  color: #ffffff;
+}
+
+:global([data-theme="light"]) .markButton[aria-pressed="true"] {
+  border-color: #d97706;
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.examNotice {
+  margin: 0 0 1rem;
+  padding: 10px 14px;
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  background: var(--glass-bg);
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.questionMap {
+  padding: 0 1.5rem;
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  background: var(--glass-bg);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: var(--backdrop-blur);
+}
+
+.questionMapSummary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 1rem 0;
+  color: var(--color-text-primary);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.questionMapStats {
+  color: var(--color-text-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.questionMapGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 0 1.25rem;
+}
+
+.questionMapButton {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  background: var(--color-background-light);
+  color: var(--color-text-primary);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.questionMapButton:hover {
+  border-color: var(--color-primary);
+  transform: translateY(-1px);
+}
+
+.questionMapAnswered {
+  border-color: #16a34a;
+  background: rgba(22, 163, 74, 0.16);
+}
+
+.questionMapMarked {
+  border-color: #d97706;
+}
+
+.questionMapMarked::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f59e0b;
+}
+
+.questionMapCurrent {
+  box-shadow: 0 0 0 2px var(--color-primary);
 }
 
 .navButton {
