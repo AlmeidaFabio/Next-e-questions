@@ -7,7 +7,7 @@ import { AppShell } from '@/components/AppShell';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { StorageService } from '@/services/storageService';
 import { formatDuration } from '@/utils/timeUtils';
-import { FaBookOpen, FaChartBar, FaCog, FaHistory, FaHourglassHalf, FaSignOutAlt } from 'react-icons/fa';
+import { FaBookOpen, FaChartBar, FaCog, FaHistory, FaHourglassHalf, FaSignOutAlt, FaUserShield } from 'react-icons/fa';
 import styles from './user.module.css';
 
 export default function UserPage() {
@@ -36,6 +36,16 @@ export default function UserPage() {
   }, [user]);
 
   const menuItems = [
+    ...(user?.role === "admin" || user?.role === "moderator"
+      ? [{
+          id: "admin",
+          title: "Administração",
+          subtitle: "Gerencie questões, editais e importações",
+          icon: <FaUserShield />,
+          color: "#7c3aed",
+          onPress: () => router.push("/admin"),
+        }]
+      : []),
     {
       id: 'history',
       title: 'Histórico',

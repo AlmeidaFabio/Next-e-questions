@@ -26,4 +26,5 @@ export type Edital = {
   id: number;
   title: string;
   description?: string;
+  questions_count?: number;
 };

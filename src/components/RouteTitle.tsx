@@ -18,13 +18,21 @@ const ROUTE_TITLES: Record<string, string> = {
   "/settings": "Configurações — Edital em Questão",
   "/privacy-policy": "Política de Privacidade — Edital em Questão",
   "/terms-of-service": "Termos de Uso — Edital em Questão",
+  "/admin": "Administração — Edital em Questão",
+  "/admin/editais": "Editais — Administração — Edital em Questão",
+  "/admin/questoes": "Questões — Administração — Edital em Questão",
+  "/admin/questoes/nova": "Nova questão — Administração — Edital em Questão",
+  "/admin/importar": "Importar questões — Administração — Edital em Questão",
 };
 
 export default function RouteTitle() {
   const pathname = usePathname();
 
   useEffect(() => {
-    document.title = ROUTE_TITLES[pathname] ?? "Edital em Questão";
+    const fallback = pathname.startsWith("/admin/questoes/")
+      ? "Editar questão — Administração — Edital em Questão"
+      : "Edital em Questão";
+    document.title = ROUTE_TITLES[pathname] ?? fallback;
   }, [pathname]);
 
   return null;

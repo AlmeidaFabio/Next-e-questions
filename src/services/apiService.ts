@@ -1,5 +1,5 @@
 import { ApiErrorType } from "@/types/ApiErrorType";
-import ApiError from "@/utils/ApiError";
+import ApiError, { ApiErrorDetails } from "@/utils/ApiError";
 import { authService } from "@/services/authService";
 
 export class ApiService {
@@ -36,6 +36,13 @@ export class ApiService {
       clearTimeout(timeoutId);
       
       if (!response.ok) {
+        let details: ApiErrorDetails | undefined;
+        try {
+          details = await response.json() as ApiErrorDetails;
+        } catch {
+          details = undefined;
+        }
+
         if (response.status === 401) {
           authService.clearAuthData();
           if (typeof window !== 'undefined') {
@@ -44,8 +51,14 @@ export class ApiService {
         }
         throw new ApiError(
           this.getErrorType(response.status),
-          response.status
+          response.status,
+          undefined,
+          details
         );
+      }
+
+      if (response.status === 204) {
+        return undefined as T;
       }
 
       return await response.json();
@@ -70,6 +83,7 @@ export class ApiService {
       case 401: return ApiErrorType.UNAUTHORIZED;
       case 404: return ApiErrorType.NOT_FOUND;
       case 400: return ApiErrorType.VALIDATION_ERROR;
+      case 422: return ApiErrorType.VALIDATION_ERROR;
       case 500:
       case 502:
       case 503:
