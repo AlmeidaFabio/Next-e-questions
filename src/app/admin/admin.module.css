@@ -1224,3 +1224,93 @@
     align-items: flex-start;
   }
 }
+
+.taxonomyLayout {
+  display: grid;
+  grid-template-columns: minmax(230px, 300px) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.subjectListPanel {
+  gap: 12px;
+}
+
+.subjectList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.subjectListItem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.subjectListItem:hover {
+  border-color: var(--glass-border);
+  background: rgba(124, 58, 237, 0.08);
+}
+
+.subjectListItem:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.subjectListItemActive,
+.subjectListItemActive:hover {
+  border-color: var(--color-primary);
+  background: rgba(124, 58, 237, 0.14);
+}
+
+.subjectListName {
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.subjectListMeta {
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.subjectDetail {
+  gap: 14px;
+  min-width: 0;
+}
+
+.subjectDetailEmpty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 180px;
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+.subjectDetailEmpty p {
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  .taxonomyLayout {
+    grid-template-columns: 1fr;
+  }
+}

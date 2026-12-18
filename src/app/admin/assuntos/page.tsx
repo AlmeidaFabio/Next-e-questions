@@ -60,6 +60,7 @@ function AdminSubjectsContent() {
   const [subjectName, setSubjectName] = useState("");
   const [subjectSaving, setSubjectSaving] = useState(false);
   const [subjectError, setSubjectError] = useState("");
+  const [selectedSubjectId, setSelectedSubjectId] = useState<number | null>(null);
 
   const [topicForm, setTopicForm] = useState<TopicFormState | null>(null);
   const [topicSaving, setTopicSaving] = useState(false);
@@ -75,6 +76,9 @@ function AdminSubjectsContent() {
     try {
       const response = await adminService.getTaxonomy();
       setSubjects(response.subjects);
+      setSelectedSubjectId(current => (
+        current !== null && response.subjects.some(subject => subject.id === current) ? current : null
+      ));
     } catch (loadError) {
       setError(getAdminErrorMessage(loadError, "Não foi possível carregar os assuntos e tópicos."));
     } finally {
@@ -113,6 +117,14 @@ function AdminSubjectsContent() {
     resetSubjectForm();
   };
 
+  const selectSubject = (subjectId: number) => {
+    setSelectedSubjectId(subjectId);
+    setTopicForm(null);
+    setTopicError("");
+    setFeedback("");
+    setDeleteError("");
+  };
+
   const handleSubjectSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const name = subjectName.trim();
@@ -127,13 +139,19 @@ function AdminSubjectsContent() {
     setFeedback("");
 
     try {
+      let createdSubjectId: number | null = null;
+
       if (editingSubject) {
         await adminService.updateSubject(editingSubject.id, name);
       } else {
-        await adminService.createSubject(name);
+        const created = await adminService.createSubject(name);
+        createdSubjectId = created.id;
       }
 
       await loadTaxonomy();
+      if (createdSubjectId !== null) {
+        setSelectedSubjectId(createdSubjectId);
+      }
       setSubjectFormOpen(false);
       resetSubjectForm();
       setFeedback(editingSubject ? "Assunto atualizado com sucesso." : "Assunto criado com sucesso.");
@@ -205,6 +223,11 @@ function AdminSubjectsContent() {
       if (target.type === "subject") {
         await adminService.deleteSubject(target.id);
         setFeedback(`Assunto "${target.name}" excluído com sucesso.`);
+        if (target.id === selectedSubjectId) {
+          setSelectedSubjectId(null);
+          setTopicForm(null);
+          setTopicError("");
+        }
       } else {
         await adminService.deleteTopic(target.id);
         setFeedback(`Tópico "${target.name}" excluído com sucesso.`);
@@ -216,6 +239,8 @@ function AdminSubjectsContent() {
       setDeleting(false);
     }
   };
+
+  const selectedSubject = subjects.find(subject => subject.id === selectedSubjectId) ?? null;
 
   return (
     <main id="conteudo" className={styles.adminMain}>
@@ -287,21 +312,50 @@ function AdminSubjectsContent() {
           </button>
         </div>
       ) : (
-        <div className={styles.taxonomyList}>
-          {subjects.map(subject => (
-            <section key={subject.id} className={`${styles.panel} ${styles.taxonomyCard}`} aria-labelledby={`subject-title-${subject.id}`}>
+        <div className={styles.taxonomyLayout}>
+          <section className={`${styles.panel} ${styles.subjectListPanel}`} aria-labelledby="subject-list-title">
+            <div>
+              <h2 id="subject-list-title" className={styles.sectionTitle}>Assuntos</h2>
+              <p className={styles.fieldHint}>Selecione um assunto para ver e gerenciar seus tópicos.</p>
+            </div>
+            <ul className={styles.subjectList}>
+              {subjects.map(subject => {
+                const isActive = subject.id === selectedSubjectId;
+
+                return (
+                  <li key={subject.id}>
+                    <button
+                      className={`${styles.subjectListItem} ${isActive ? styles.subjectListItemActive : ""}`}
+                      onClick={() => selectSubject(subject.id)}
+                      aria-pressed={isActive}
+                      type="button"
+                    >
+                      <span className={styles.subjectListName}>{formatTitleCase(subject.name)}</span>
+                      <span className={styles.subjectListMeta}>
+                        {subject.topics.length} {subject.topics.length === 1 ? "tópico" : "tópicos"}
+                        {" · "}{subject.questions_count ?? 0} {(subject.questions_count ?? 0) === 1 ? "questão" : "questões"}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+
+          {selectedSubject ? (
+            <section className={`${styles.panel} ${styles.subjectDetail}`} aria-labelledby="subject-detail-title">
               <div className={styles.taxonomyHeader}>
                 <div>
-                  <h2 id={`subject-title-${subject.id}`} className={styles.taxonomyTitle}>
-                    {formatTitleCase(subject.name)}
+                  <h2 id="subject-detail-title" className={styles.taxonomyTitle}>
+                    {formatTitleCase(selectedSubject.name)}
                   </h2>
                   <p className={styles.userMeta}>
-                    {subject.questions_count ?? 0} {(subject.questions_count ?? 0) === 1 ? "questão vinculada" : "questões vinculadas"}
-                    {" · "}{subject.topics.length} {subject.topics.length === 1 ? "tópico" : "tópicos"}
+                    {selectedSubject.questions_count ?? 0} {(selectedSubject.questions_count ?? 0) === 1 ? "questão vinculada" : "questões vinculadas"}
+                    {" · "}{selectedSubject.topics.length} {selectedSubject.topics.length === 1 ? "tópico" : "tópicos"}
                   </p>
                 </div>
                 <div className={styles.itemActions}>
-                  <button className={styles.secondaryButton} onClick={() => openEditSubject(subject)} type="button">
+                  <button className={styles.secondaryButton} onClick={() => openEditSubject(selectedSubject)} type="button">
                     <FaEdit size={12} aria-hidden="true" /> Renomear
                   </button>
                   <button
@@ -310,10 +364,10 @@ function AdminSubjectsContent() {
                       setDeleteError("");
                       setDeleteTarget({
                         type: "subject",
-                        id: subject.id,
-                        name: subject.name,
-                        subjectName: subject.name,
-                        questionsCount: subject.questions_count,
+                        id: selectedSubject.id,
+                        name: selectedSubject.name,
+                        subjectName: selectedSubject.name,
+                        questionsCount: selectedSubject.questions_count,
                       });
                     }}
                     disabled={deleting}
@@ -324,17 +378,17 @@ function AdminSubjectsContent() {
                 </div>
               </div>
 
-              {subject.topics.length === 0 ? (
+              {selectedSubject.topics.length === 0 ? (
                 <p className={styles.fieldHint}>Nenhum tópico cadastrado neste assunto.</p>
               ) : (
                 <ul className={styles.topicList}>
-                  {subject.topics.map(topic => (
+                  {selectedSubject.topics.map(topic => (
                     <li key={topic.id} className={styles.topicItem}>
                       <span>{formatTitleCase(topic.name)}</span>
                       <div className={styles.topicActions}>
                         <button
                           className={styles.topicButton}
-                          onClick={() => openEditTopic(subject.id, topic)}
+                          onClick={() => openEditTopic(selectedSubject.id, topic)}
                           type="button"
                         >
                           <FaEdit size={11} aria-hidden="true" /> Editar
@@ -347,7 +401,7 @@ function AdminSubjectsContent() {
                               type: "topic",
                               id: topic.id,
                               name: topic.name,
-                              subjectName: subject.name,
+                              subjectName: selectedSubject.name,
                             });
                           }}
                           disabled={deleting}
@@ -361,14 +415,14 @@ function AdminSubjectsContent() {
                 </ul>
               )}
 
-              {topicForm && topicForm.subjectId === subject.id ? (
+              {topicForm && topicForm.subjectId === selectedSubject.id ? (
                 <form className={styles.topicForm} onSubmit={handleTopicSubmit}>
                   <div className={styles.field}>
-                    <label className={styles.fieldLabel} htmlFor={`topic-name-${subject.id}`}>
+                    <label className={styles.fieldLabel} htmlFor={`topic-name-${selectedSubject.id}`}>
                       {topicForm.editingTopic ? "Renomear tópico" : "Novo tópico"}
                     </label>
                     <input
-                      id={`topic-name-${subject.id}`}
+                      id={`topic-name-${selectedSubject.id}`}
                       className={styles.input}
                       value={topicForm.name}
                       onChange={event => setTopicForm(current => current ? { ...current, name: event.target.value } : current)}
@@ -389,13 +443,17 @@ function AdminSubjectsContent() {
                 </form>
               ) : (
                 <div>
-                  <button className={styles.secondaryButton} onClick={() => openCreateTopic(subject.id)} type="button">
+                  <button className={styles.secondaryButton} onClick={() => openCreateTopic(selectedSubject.id)} type="button">
                     <FaPlus size={12} aria-hidden="true" /> Adicionar tópico
                   </button>
                 </div>
               )}
             </section>
-          ))}
+          ) : (
+            <section className={`${styles.panel} ${styles.subjectDetailEmpty}`} aria-live="polite">
+              <p>Selecione um assunto na lista para ver os tópicos.</p>
+            </section>
+          )}
         </div>
       )}
 
