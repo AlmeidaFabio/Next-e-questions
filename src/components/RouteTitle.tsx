@@ -22,6 +22,8 @@ const ROUTE_TITLES: Record<string, string> = {
   "/admin/editais": "Editais - Administração - Edital em Questão",
   "/admin/questoes": "Questões - Administração - Edital em Questão",
   "/admin/questoes/nova": "Nova questão - Administração - Edital em Questão",
+  "/admin/assuntos": "Assuntos e tópicos - Administração - Edital em Questão",
+  "/admin/usuarios": "Usuários - Administração - Edital em Questão",
   "/admin/importar": "Importar questões - Administração - Edital em Questão",
 };
 

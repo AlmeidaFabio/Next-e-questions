@@ -110,3 +110,47 @@ export interface AdminQuestionFilters {
   page?: number;
   perPage?: number;
 }
+
+export type AdminUserRole = "user" | "moderator" | "admin";
+
+export interface AdminUser {
+  id: number;
+  name: string;
+  email: string;
+  role: AdminUserRole;
+  created_at?: string | null;
+  updated_at?: string | null;
+}
+
+export interface AdminUserListResponse {
+  data: AdminUser[];
+  current_page: number;
+  last_page: number;
+  per_page: number;
+  total: number;
+  from?: number | null;
+  to?: number | null;
+}
+
+export interface AdminUserFilters {
+  search?: string;
+  role?: AdminUserRole | "";
+  page?: number;
+  perPage?: number;
+}
+
+export interface AdminTopic {
+  id: number;
+  name: string;
+}
+
+export interface AdminSubject {
+  id: number;
+  name: string;
+  questions_count?: number | null;
+  topics: AdminTopic[];
+}
+
+export interface AdminTaxonomyResponse {
+  subjects: AdminSubject[];
+}

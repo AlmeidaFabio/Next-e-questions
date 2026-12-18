@@ -4,8 +4,9 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FaPlus, FaRegTrashAlt, FaSave } from "react-icons/fa";
+import { useAuth } from "@/contexts/authContext";
 import adminService from "@/services/adminService";
-import type { AdminQuestionPayload } from "@/types/Admin";
+import type { AdminQuestionPayload, AdminSubject } from "@/types/Admin";
 import type { Edital } from "@/types/Question";
 import { formatTitleCase } from "@/utils/formatLabel";
 import { getAdminErrorMessage, getAdminFieldErrors } from "@/utils/adminError";
@@ -35,15 +36,17 @@ function optionLetter(index: number): string {
 
 export default function AdminQuestionForm({ mode, questionId }: AdminQuestionFormProps) {
   const router = useRouter();
+  const { user } = useAuth();
+  const canManageTaxonomy = user?.role === "admin";
 
   const [editais, setEditais] = useState<Edital[]>([]);
-  const [subjects, setSubjects] = useState<string[]>([]);
+  const [subjects, setSubjects] = useState<AdminSubject[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
 
   const [questionText, setQuestionText] = useState("");
-  const [subject, setSubject] = useState("");
-  const [topic, setTopic] = useState("");
+  const [selectedSubjectId, setSelectedSubjectId] = useState<number | null>(null);
+  const [selectedTopicId, setSelectedTopicId] = useState<number | null>(null);
   const [explanation, setExplanation] = useState("");
   const [options, setOptions] = useState<FormOption[]>([]);
   const [correctKey, setCorrectKey] = useState("");
@@ -58,19 +61,21 @@ export default function AdminQuestionForm({ mode, questionId }: AdminQuestionFor
     setLoadError("");
 
     try {
-      const [loadedEditais, loadedSubjects, loadedQuestion] = await Promise.all([
+      const [loadedEditais, loadedTaxonomy, loadedQuestion] = await Promise.all([
         adminService.listEditais(),
-        adminService.listSubjects(),
+        adminService.getTaxonomy(),
         mode === "edit" && questionId ? adminService.getQuestion(questionId) : Promise.resolve(null),
       ]);
 
       setEditais(loadedEditais);
-      setSubjects(loadedSubjects);
+      setSubjects(loadedTaxonomy.subjects);
 
       if (loadedQuestion) {
         setQuestionText(loadedQuestion.question);
-        setSubject(loadedQuestion.subject);
-        setTopic(loadedQuestion.topic);
+        const matchedSubject = loadedTaxonomy.subjects.find(subject => subject.name === loadedQuestion.subject);
+        const matchedTopic = matchedSubject?.topics.find(topic => topic.name === loadedQuestion.topic);
+        setSelectedSubjectId(matchedSubject?.id ?? null);
+        setSelectedTopicId(matchedTopic?.id ?? null);
         setExplanation(loadedQuestion.explanation);
         setSelectedEditalIds(loadedQuestion.editais.map(edital => edital.id));
 
@@ -93,9 +98,10 @@ export default function AdminQuestionForm({ mode, questionId }: AdminQuestionFor
       } else {
         const first = { key: createOptionKey(), text: "" };
         const second = { key: createOptionKey(), text: "" };
+        const firstSubject = loadedTaxonomy.subjects[0];
         setQuestionText("");
-        setSubject("");
-        setTopic("");
+        setSelectedSubjectId(firstSubject?.id ?? null);
+        setSelectedTopicId(firstSubject?.topics[0]?.id ?? null);
         setExplanation("");
         setOptions([first, second]);
         setCorrectKey(first.key);
@@ -155,13 +161,13 @@ export default function AdminQuestionForm({ mode, questionId }: AdminQuestionFor
     event.preventDefault();
     const validation: Record<string, string> = {};
     const trimmedQuestion = questionText.trim();
-    const trimmedSubject = subject.trim();
-    const trimmedTopic = topic.trim();
     const trimmedExplanation = explanation.trim();
+    const selectedSubject = subjects.find(subject => subject.id === selectedSubjectId);
+    const selectedTopic = selectedSubject?.topics.find(topic => topic.id === selectedTopicId);
 
     if (!trimmedQuestion) validation.question = "Informe o enunciado da questão.";
-    if (!trimmedSubject) validation.subject = "Informe o assunto.";
-    if (!trimmedTopic) validation.topic = "Informe o tópico.";
+    if (!selectedSubject) validation.subject = "Selecione um assunto do catálogo.";
+    if (!selectedTopic) validation.topic = "Selecione um tópico do catálogo.";
     if (!trimmedExplanation) validation.explanation = "Informe a explicação da resposta.";
     if (!correctKey) validation.options = "Selecione a alternativa correta.";
     if (selectedEditalIds.length === 0) validation.edital_ids = "Selecione pelo menos um edital.";
@@ -180,8 +186,8 @@ export default function AdminQuestionForm({ mode, questionId }: AdminQuestionFor
 
     const payload: AdminQuestionPayload = {
       question: trimmedQuestion,
-      subject: trimmedSubject,
-      topic: trimmedTopic,
+      subject: selectedSubject?.name ?? "",
+      topic: selectedTopic?.name ?? "",
       explanation: trimmedExplanation,
       options: options.map(option => ({
         ...(option.id ? { id: option.id } : {}),
@@ -227,6 +233,7 @@ export default function AdminQuestionForm({ mode, questionId }: AdminQuestionFor
   }
 
   const optionError = Object.entries(fieldErrors).find(([field]) => field === "options" || field.startsWith("options."))?.[1];
+  const selectedSubject = subjects.find(subject => subject.id === selectedSubjectId);
 
   return (
     <>
@@ -241,6 +248,17 @@ export default function AdminQuestionForm({ mode, questionId }: AdminQuestionFor
         <div className={styles.warningBox} role="alert">
           É necessário cadastrar pelo menos um edital antes de criar ou salvar questões.
           {" "}<Link href="/admin/editais">Ir para editais</Link>
+        </div>
+      )}
+
+      {subjects.length === 0 && (
+        <div className={styles.warningBox} role="alert">
+          {canManageTaxonomy ? (
+            <>
+              É necessário cadastrar pelo menos um assunto e um tópico antes de criar ou salvar questões.
+              {" "}<Link href="/admin/assuntos">Ir para assuntos e tópicos</Link>
+            </>
+          ) : "É necessário que um administrador cadastre pelo menos um assunto e um tópico antes de salvar questões."}
         </div>
       )}
 
@@ -267,31 +285,53 @@ export default function AdminQuestionForm({ mode, questionId }: AdminQuestionFor
           <div className={styles.twoColumns}>
             <div className={styles.field}>
               <label className={styles.fieldLabel} htmlFor="admin-question-subject">Assunto</label>
-              <input
+              <select
                 id="admin-question-subject"
-                className={styles.input}
-                list="admin-subject-options"
-                value={subject}
-                onChange={event => setSubject(event.target.value)}
-                placeholder="Ex.: Direito Administrativo"
+                className={styles.select}
+                value={selectedSubjectId ?? ""}
+                onChange={event => {
+                  const nextId = event.target.value ? Number(event.target.value) : null;
+                  const nextSubject = subjects.find(subject => subject.id === nextId);
+                  setSelectedSubjectId(nextId);
+                  setSelectedTopicId(nextSubject?.topics[0]?.id ?? null);
+                }}
                 aria-invalid={Boolean(fieldErrors.subject)}
-              />
-              <datalist id="admin-subject-options">
-                {subjects.map(item => <option key={item} value={item} />)}
-              </datalist>
-              <span className={styles.fieldHint}>Prefira usar um assunto já existente na lista.</span>
+              >
+                <option value="">Selecione um assunto</option>
+                {subjects.map(item => (
+                  <option key={item.id} value={item.id}>{formatTitleCase(item.name)}</option>
+                ))}
+              </select>
+              <span className={styles.fieldHint}>
+                {canManageTaxonomy ? (
+                  <>O catálogo é mantido em <Link href="/admin/assuntos">Assuntos e tópicos</Link>.</>
+                ) : "Assuntos e tópicos são definidos pelos administradores."}
+              </span>
               {fieldErrors.subject && <span className={styles.fieldError}>{fieldErrors.subject}</span>}
             </div>
             <div className={styles.field}>
               <label className={styles.fieldLabel} htmlFor="admin-question-topic">Tópico</label>
-              <input
+              <select
                 id="admin-question-topic"
-                className={styles.input}
-                value={topic}
-                onChange={event => setTopic(event.target.value)}
-                placeholder="Ex.: Atos administrativos"
+                className={styles.select}
+                value={selectedTopicId ?? ""}
+                onChange={event => setSelectedTopicId(event.target.value ? Number(event.target.value) : null)}
+                disabled={!selectedSubject}
                 aria-invalid={Boolean(fieldErrors.topic)}
-              />
+              >
+                <option value="">Selecione um tópico</option>
+                {selectedSubject?.topics.map(item => (
+                  <option key={item.id} value={item.id}>{formatTitleCase(item.name)}</option>
+                ))}
+              </select>
+              {selectedSubject && selectedSubject.topics.length === 0 && (
+                <span className={styles.fieldHint}>
+                  {canManageTaxonomy ? (
+                    <>Nenhum tópico cadastrado para este assunto. Cadastre um em{" "}
+                      <Link href="/admin/assuntos">Assuntos e tópicos</Link>.</>
+                  ) : "Nenhum tópico cadastrado para este assunto. Solicite ao administrador."}
+                </span>
+              )}
               {fieldErrors.topic && <span className={styles.fieldError}>{fieldErrors.topic}</span>}
             </div>
           </div>
@@ -394,7 +434,7 @@ export default function AdminQuestionForm({ mode, questionId }: AdminQuestionFor
 
         <div className={styles.formActions}>
           <Link className={styles.secondaryButton} href="/admin/questoes">Cancelar</Link>
-          <button className={styles.primaryButton} type="submit" disabled={saving || editais.length === 0}>
+          <button className={styles.primaryButton} type="submit" disabled={saving || editais.length === 0 || subjects.length === 0}>
             <FaSave size={13} aria-hidden="true" />
             {saving ? "Salvando..." : mode === "edit" ? "Salvar alterações" : "Criar questão"}
           </button>

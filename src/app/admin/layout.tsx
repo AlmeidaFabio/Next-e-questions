@@ -12,6 +12,8 @@ const NAV_ITEMS = [
   { href: "/admin", label: "Visão geral", exact: true },
   { href: "/admin/editais", label: "Editais" },
   { href: "/admin/questoes", label: "Questões" },
+  { href: "/admin/assuntos", label: "Assuntos", adminOnly: true },
+  { href: "/admin/usuarios", label: "Usuários", adminOnly: true },
   { href: "/admin/importar", label: "Importar", adminOnly: true },
 ];
 

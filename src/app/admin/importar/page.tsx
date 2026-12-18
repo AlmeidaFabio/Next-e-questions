@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent, useState } from "react";
+import { ChangeEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   FaCheckCircle,
@@ -43,8 +43,6 @@ const EXAMPLE_PAYLOAD: AdminImportPayload = {
     },
   ],
 };
-
-const TEMPLATE_JSON = JSON.stringify(EXAMPLE_PAYLOAD, null, 2);
 
 function isImportResult(value: unknown): value is AdminImportResult {
   return Boolean(
@@ -175,6 +173,39 @@ export default function AdminImportPage() {
   const [imported, setImported] = useState<AdminImportResult | null>(null);
   const [validating, setValidating] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [templatePayload, setTemplatePayload] = useState<AdminImportPayload>(EXAMPLE_PAYLOAD);
+
+  useEffect(() => {
+    if (!isAdmin) return;
+
+    let active = true;
+
+    adminService.getTaxonomy()
+      .then(taxonomy => {
+        if (!active) return;
+
+        const subject = taxonomy.subjects.find(item => item.topics.length > 0);
+        const topic = subject?.topics[0];
+
+        if (!subject || !topic) return;
+
+        setTemplatePayload(current => ({
+          ...current,
+          questions: current.questions.map(question => ({
+            ...question,
+            subject: subject.name,
+            topic: topic.name,
+          })),
+        }));
+      })
+      .catch(() => {
+        // O modelo padrão continua disponível se o catálogo não puder ser carregado.
+      });
+
+    return () => { active = false; };
+  }, [isAdmin]);
+
+  const templateJson = JSON.stringify(templatePayload, null, 2);
 
   const updateJsonText = (text: string) => {
     setJsonText(text);
@@ -266,7 +297,7 @@ export default function AdminImportPage() {
   };
 
   const downloadTemplate = () => {
-    const blob = new Blob([TEMPLATE_JSON], { type: "application/json" });
+    const blob = new Blob([templateJson], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -316,6 +347,8 @@ export default function AdminImportPage() {
                 <p className={styles.instruction}>
                   Envie um arquivo .json ou cole o conteúdo. O limite é de 50 questões por importação.
                   Editais novos precisam ser declarados na seção <code>editais</code> do arquivo.
+                  O assunto e o tópico de cada questão precisam estar cadastrados em{" "}
+                  <Link href="/admin/assuntos">Assuntos e tópicos</Link>.
                 </p>
               </div>
               <FaFileCode className={styles.sectionIcon} size={22} aria-hidden="true" />
@@ -343,7 +376,7 @@ export default function AdminImportPage() {
                 className={`${styles.textarea} ${styles.jsonTextarea}`}
                 value={jsonText}
                 onChange={event => updateJsonText(event.target.value)}
-                placeholder={TEMPLATE_JSON}
+                placeholder={templateJson}
                 spellCheck={false}
               />
             </div>

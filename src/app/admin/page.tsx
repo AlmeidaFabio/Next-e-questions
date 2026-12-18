@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { FaBookOpen, FaClipboardList, FaEdit, FaFileImport, FaPlus } from "react-icons/fa";
+import { FaBookOpen, FaClipboardList, FaEdit, FaFileImport, FaPlus, FaTags, FaUsers } from "react-icons/fa";
 import { useAuth } from "@/contexts/authContext";
 import adminService from "@/services/adminService";
 import { getAdminErrorMessage } from "@/utils/adminError";
@@ -25,15 +25,15 @@ export default function AdminDashboardPage() {
     setError("");
 
     try {
-      const [questions, editais, subjects] = await Promise.all([
+      const [questions, editais, taxonomy] = await Promise.all([
         adminService.listQuestions({ perPage: 1 }),
         adminService.listEditais(),
-        adminService.listSubjects(),
+        adminService.getTaxonomy(),
       ]);
       setSummary({
         questions: questions.total,
         editais: editais.length,
-        subjects: subjects.length,
+        subjects: taxonomy.subjects.length,
       });
     } catch (loadError) {
       setError(getAdminErrorMessage(loadError, "Não foi possível carregar o resumo administrativo."));
@@ -83,7 +83,7 @@ export default function AdminDashboardPage() {
         <div className={styles.statCard}>
           <span className={styles.statLabel}>Assuntos</span>
           <strong className={styles.statValue}>{loading ? "-" : summary.subjects}</strong>
-          <span className={styles.statHint}>Assuntos distintos em uso</span>
+          <span className={styles.statHint}>Assuntos no catálogo</span>
         </div>
       </div>
 
@@ -112,13 +112,29 @@ export default function AdminDashboardPage() {
             </span>
           </Link>
           {isAdmin && (
-            <Link href="/admin/importar" className={styles.actionCard}>
-              <span className={styles.actionIcon}><FaFileImport size={18} aria-hidden="true" /></span>
-              <span>
-                <strong className={styles.actionTitle}>Importar questões</strong>
-                <span className={styles.actionText}>Adicione várias questões de uma vez usando um arquivo JSON.</span>
-              </span>
-            </Link>
+            <>
+              <Link href="/admin/assuntos" className={styles.actionCard}>
+                <span className={styles.actionIcon}><FaTags size={18} aria-hidden="true" /></span>
+                <span>
+                  <strong className={styles.actionTitle}>Gerenciar assuntos</strong>
+                  <span className={styles.actionText}>Organize assuntos e tópicos e evite variações de grafia.</span>
+                </span>
+              </Link>
+              <Link href="/admin/usuarios" className={styles.actionCard}>
+                <span className={styles.actionIcon}><FaUsers size={18} aria-hidden="true" /></span>
+                <span>
+                  <strong className={styles.actionTitle}>Gerenciar usuários</strong>
+                  <span className={styles.actionText}>Consulte usuários e altere papéis de acesso.</span>
+                </span>
+              </Link>
+              <Link href="/admin/importar" className={styles.actionCard}>
+                <span className={styles.actionIcon}><FaFileImport size={18} aria-hidden="true" /></span>
+                <span>
+                  <strong className={styles.actionTitle}>Importar questões</strong>
+                  <span className={styles.actionText}>Adicione várias questões de uma vez usando um arquivo JSON.</span>
+                </span>
+              </Link>
+            </>
           )}
         </div>
       </section>

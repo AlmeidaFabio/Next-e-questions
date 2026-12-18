@@ -7,6 +7,13 @@ import type {
   AdminQuestionFilters,
   AdminQuestionListResponse,
   AdminQuestionPayload,
+  AdminSubject,
+  AdminTaxonomyResponse,
+  AdminTopic,
+  AdminUser,
+  AdminUserFilters,
+  AdminUserListResponse,
+  AdminUserRole,
 } from "@/types/Admin";
 import type { Edital } from "@/types/Question";
 
@@ -83,6 +90,81 @@ class AdminService {
 
   async listSubjects(): Promise<string[]> {
     return apiService.get<string[]>("/subjects");
+  }
+
+  async getTaxonomy(): Promise<AdminTaxonomyResponse> {
+    return apiService.getAuthenticated<AdminTaxonomyResponse>("/admin/taxonomy", await getAdminToken());
+  }
+
+  async createSubject(name: string): Promise<AdminSubject> {
+    const response = await apiService.post<{ subject: AdminSubject }>(
+      "/admin/subjects",
+      { name },
+      await getAdminToken()
+    );
+    return response.subject;
+  }
+
+  async updateSubject(id: number, name: string): Promise<AdminSubject> {
+    const response = await apiService.put<{ subject: AdminSubject }>(
+      `/admin/subjects/${id}`,
+      { name },
+      await getAdminToken()
+    );
+    return response.subject;
+  }
+
+  async deleteSubject(id: number): Promise<void> {
+    await apiService.deleteAuthenticated<void>(`/admin/subjects/${id}`, await getAdminToken());
+  }
+
+  async createTopic(subjectId: number, name: string): Promise<AdminTopic> {
+    const response = await apiService.post<{ topic: AdminTopic }>(
+      `/admin/subjects/${subjectId}/topics`,
+      { name },
+      await getAdminToken()
+    );
+    return response.topic;
+  }
+
+  async updateTopic(id: number, name: string): Promise<AdminTopic> {
+    const response = await apiService.put<{ topic: AdminTopic }>(
+      `/admin/topics/${id}`,
+      { name },
+      await getAdminToken()
+    );
+    return response.topic;
+  }
+
+  async deleteTopic(id: number): Promise<void> {
+    await apiService.deleteAuthenticated<void>(`/admin/topics/${id}`, await getAdminToken());
+  }
+
+  async listUsers(filters: AdminUserFilters = {}): Promise<AdminUserListResponse> {
+    const query = new URLSearchParams();
+
+    if (filters.search?.trim()) query.set("search", filters.search.trim());
+    if (filters.role) query.set("role", filters.role);
+    query.set("page", String(filters.page ?? 1));
+    query.set("per_page", String(filters.perPage ?? 20));
+
+    return apiService.getAuthenticated<AdminUserListResponse>(
+      `/admin/users?${query.toString()}`,
+      await getAdminToken()
+    );
+  }
+
+  async updateUserRole(id: number, role: AdminUserRole): Promise<AdminUser> {
+    const response = await apiService.put<{ user: AdminUser }>(
+      `/admin/users/${id}/role`,
+      { role },
+      await getAdminToken()
+    );
+    return response.user;
+  }
+
+  async deleteUser(id: number): Promise<void> {
+    await apiService.deleteAuthenticated<void>(`/admin/users/${id}`, await getAdminToken());
   }
 
   async previewImport(payload: AdminImportPayload): Promise<AdminImportResult> {

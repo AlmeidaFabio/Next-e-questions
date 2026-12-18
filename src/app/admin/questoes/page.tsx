@@ -51,14 +51,14 @@ export default function AdminQuestionsPage() {
 
     const loadMeta = async () => {
       try {
-        const [loadedEditais, loadedSubjects] = await Promise.all([
+        const [loadedEditais, loadedTaxonomy] = await Promise.all([
           adminService.listEditais(),
-          adminService.listSubjects(),
+          adminService.getTaxonomy(),
         ]);
 
         if (!active) return;
         setEditais(loadedEditais);
-        setSubjects(loadedSubjects);
+        setSubjects(loadedTaxonomy.subjects.map(subject => subject.name));
       } catch (loadError) {
         if (active) {
           setMetaError(getAdminErrorMessage(loadError, "Não foi possível carregar os filtros."));
