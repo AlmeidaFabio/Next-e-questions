@@ -43,3 +43,6 @@ next-env.d.ts
 
 # backend is a separate Git repository
 /server/
+
+# local documentation (not for remote)
+/docs/
