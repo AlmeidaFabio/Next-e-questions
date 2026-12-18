@@ -1,4 +1,11 @@
 .dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  box-sizing: border-box;
   border: none;
   padding: 0;
   border-radius: 20px;
