@@ -90,8 +90,17 @@ export interface AdminImportSummary {
   questions_to_import: number;
   questions_skipped: number;
   editais_to_create: number;
+  subjects_to_create?: number;
+  topics_to_create?: number;
   questions_imported?: number;
   editais_created?: number;
+  subjects_created?: number;
+  topics_created?: number;
+}
+
+export interface AdminImportSubjectToCreate {
+  name: string;
+  topics: string[];
 }
 
 export interface AdminImportResult {
@@ -101,6 +110,7 @@ export interface AdminImportResult {
   errors: AdminImportError[];
   skipped: AdminImportSkipped[];
   editais_to_create: AdminImportEdital[];
+  subjects_to_create?: AdminImportSubjectToCreate[];
 }
 
 export interface AdminQuestionFilters {

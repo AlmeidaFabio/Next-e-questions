@@ -69,6 +69,7 @@ function ImportResultPanel({
 }) {
   const { summary } = result;
   const editaisToCreate = result.editais_to_create ?? [];
+  const subjectsToCreate = result.subjects_to_create ?? [];
 
   return (
     <section
@@ -119,16 +120,44 @@ function ImportResultPanel({
             <strong>{summary.editais_created}</strong>
           </div>
         )}
+        {typeof summary.subjects_to_create === "number" && (
+          <div className={styles.summaryCard}>
+            <span>{imported ? "Assuntos criados" : "Assuntos a criar"}</span>
+            <strong>{imported ? summary.subjects_created ?? summary.subjects_to_create : summary.subjects_to_create}</strong>
+          </div>
+        )}
+        {typeof summary.topics_to_create === "number" && (
+          <div className={styles.summaryCard}>
+            <span>{imported ? "Tópicos criados" : "Tópicos a criar"}</span>
+            <strong>{imported ? summary.topics_created ?? summary.topics_to_create : summary.topics_to_create}</strong>
+          </div>
+        )}
       </div>
 
       {editaisToCreate.length > 0 && (
         <div className={styles.resultBlock}>
-          <h3 className={styles.resultBlockTitle}>Editais que serão criados</h3>
+          <h3 className={styles.resultBlockTitle}>{imported ? "Editais criados" : "Editais que serão criados"}</h3>
           <div className={styles.chipList}>
             {editaisToCreate.map(edital => (
               <span key={edital.title} className={styles.chip}>{edital.title}</span>
             ))}
           </div>
+        </div>
+      )}
+
+      {subjectsToCreate.length > 0 && (
+        <div className={styles.resultBlock}>
+          <h3 className={styles.resultBlockTitle}>
+            {imported ? "Assuntos e tópicos criados" : "Assuntos e tópicos que serão criados"}
+          </h3>
+          <ul className={styles.skippedList}>
+            {subjectsToCreate.map(subject => (
+              <li key={subject.name}>
+                <strong>{subject.name}</strong>
+                <span>Tópicos: {subject.topics.length > 0 ? subject.topics.join(", ") : "nenhum"}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 
@@ -347,8 +376,7 @@ export default function AdminImportPage() {
                 <p className={styles.instruction}>
                   Envie um arquivo .json ou cole o conteúdo. O limite é de 50 questões por importação.
                   Editais novos precisam ser declarados na seção <code>editais</code> do arquivo.
-                  O assunto e o tópico de cada questão precisam estar cadastrados em{" "}
-                  <Link href="/admin/assuntos">Assuntos e tópicos</Link>.
+                  Assuntos e tópicos que ainda não existirem serão criados automaticamente a partir das questões.
                 </p>
               </div>
               <FaFileCode className={styles.sectionIcon} size={22} aria-hidden="true" />
