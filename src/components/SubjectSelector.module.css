@@ -56,7 +56,8 @@
   flex-direction: column;
   gap: 12px;
   width: 100%;
-  padding: 4px;
+  padding: 6px;
+  margin: 6px;
   border-radius: 12px;
   background: rgba(255,255,255,0.04);
   scrollbar-width: thin;
@@ -94,6 +95,7 @@
   font-weight: 500;
   color: var(--color-text-primary, #fff);
   outline: none;
+  text-align: left;
 }
 .subjectCard:hover,
 .subjectCard:focus-visible {

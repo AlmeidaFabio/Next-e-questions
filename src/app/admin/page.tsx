@@ -72,17 +72,17 @@ export default function AdminDashboardPage() {
       <div className={styles.statsGrid} aria-label="Resumo do conteúdo">
         <div className={styles.statCard}>
           <span className={styles.statLabel}>Questões cadastradas</span>
-          <strong className={styles.statValue}>{loading ? "—" : summary.questions}</strong>
+          <strong className={styles.statValue}>{loading ? "-" : summary.questions}</strong>
           <span className={styles.statHint}>Total disponível no banco</span>
         </div>
         <div className={styles.statCard}>
           <span className={styles.statLabel}>Editais</span>
-          <strong className={styles.statValue}>{loading ? "—" : summary.editais}</strong>
+          <strong className={styles.statValue}>{loading ? "-" : summary.editais}</strong>
           <span className={styles.statHint}>Editais cadastrados</span>
         </div>
         <div className={styles.statCard}>
           <span className={styles.statLabel}>Assuntos</span>
-          <strong className={styles.statValue}>{loading ? "—" : summary.subjects}</strong>
+          <strong className={styles.statValue}>{loading ? "-" : summary.subjects}</strong>
           <span className={styles.statHint}>Assuntos distintos em uso</span>
         </div>
       </div>
