@@ -3,6 +3,8 @@ import { authService } from "./authService";
 import type {
   AdminImportPayload,
   AdminImportResult,
+  AdminBulkQuestionPayload,
+  AdminBulkQuestionResponse,
   AdminQuestion,
   AdminQuestionFilters,
   AdminQuestionListResponse,
@@ -63,6 +65,14 @@ class AdminService {
   async updateQuestion(id: number, payload: AdminQuestionPayload): Promise<AdminQuestion> {
     return apiService.put<AdminQuestion>(
       `/questions/${id}`,
+      payload as unknown as Record<string, unknown>,
+      await getAdminToken()
+    );
+  }
+
+  async bulkUpdateQuestions(payload: AdminBulkQuestionPayload): Promise<AdminBulkQuestionResponse> {
+    return apiService.post<AdminBulkQuestionResponse>(
+      "/admin/questions/bulk",
       payload as unknown as Record<string, unknown>,
       await getAdminToken()
     );

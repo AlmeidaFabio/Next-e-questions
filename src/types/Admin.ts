@@ -121,6 +121,28 @@ export interface AdminQuestionFilters {
   perPage?: number;
 }
 
+export type AdminBulkEditalAction = "add" | "remove" | "replace";
+
+export interface AdminBulkQuestionFilters {
+  search?: string;
+  subject?: string;
+  edital_id?: number;
+}
+
+export interface AdminBulkQuestionPayload {
+  question_ids?: number[];
+  all_filtered?: boolean;
+  filters?: AdminBulkQuestionFilters;
+  edital_action: AdminBulkEditalAction;
+  edital_ids: number[];
+}
+
+export interface AdminBulkQuestionResponse {
+  message: string;
+  updated: number;
+  edital_action: AdminBulkEditalAction;
+}
+
 export type AdminUserRole = "user" | "moderator" | "admin";
 
 export interface AdminUser {

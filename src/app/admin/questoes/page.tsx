@@ -4,9 +4,10 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { FaPen, FaPlus, FaSearch, FaTrash } from "react-icons/fa";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { BulkQuestionEditDialog } from "@/components/admin/BulkQuestionEditDialog";
 import { useAuth } from "@/contexts/authContext";
 import adminService from "@/services/adminService";
-import type { AdminQuestion, AdminQuestionListResponse } from "@/types/Admin";
+import type { AdminBulkEditalAction, AdminQuestion, AdminQuestionListResponse } from "@/types/Admin";
 import type { Edital } from "@/types/Question";
 import { formatTitleCase } from "@/utils/formatLabel";
 import { getAdminErrorMessage } from "@/utils/adminError";
@@ -45,6 +46,11 @@ export default function AdminQuestionsPage() {
   const [deleteError, setDeleteError] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<AdminQuestion | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(() => new Set());
+  const [selectAllFiltered, setSelectAllFiltered] = useState(false);
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [bulkSaving, setBulkSaving] = useState(false);
+  const [bulkError, setBulkError] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -94,9 +100,15 @@ export default function AdminQuestionsPage() {
     void loadQuestions();
   }, [loadQuestions]);
 
+  const clearSelection = () => {
+    setSelectedIds(new Set());
+    setSelectAllFiltered(false);
+  };
+
   const handleFilterSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFeedback("");
+    clearSelection();
     setApplied({
       search: searchInput,
       subject: subjectInput,
@@ -110,6 +122,7 @@ export default function AdminQuestionsPage() {
     setSubjectInput("");
     setEditalInput("");
     setFeedback("");
+    clearSelection();
     setApplied(EMPTY_FILTERS);
   };
 
@@ -130,6 +143,7 @@ export default function AdminQuestionsPage() {
     try {
       await adminService.deleteQuestion(target.id);
       setFeedback("Questão excluída com sucesso.");
+      clearSelection();
 
       if (pageData && pageData.data.length === 1 && applied.page > 1) {
         setApplied(current => ({ ...current, page: current.page - 1 }));
@@ -140,6 +154,71 @@ export default function AdminQuestionsPage() {
       setDeleteError(getAdminErrorMessage(deleteFailure, "Não foi possível excluir a questão."));
     } finally {
       setDeletingId(null);
+    }
+  };
+
+  const toggleQuestionSelection = (questionId: number) => {
+    if (selectAllFiltered) return;
+
+    setSelectedIds(current => {
+      const next = new Set(current);
+      if (next.has(questionId)) next.delete(questionId);
+      else next.add(questionId);
+      return next;
+    });
+  };
+
+  const pageQuestionIds = pageData?.data.map(question => question.id) ?? [];
+  const allPageSelected = pageQuestionIds.length > 0
+    && pageQuestionIds.every(id => selectAllFiltered || selectedIds.has(id));
+  const selectedCount = selectAllFiltered ? (pageData?.total ?? 0) : selectedIds.size;
+
+  const togglePageSelection = () => {
+    if (selectAllFiltered) return;
+
+    setSelectedIds(current => {
+      const next = new Set(current);
+      if (allPageSelected) pageQuestionIds.forEach(id => next.delete(id));
+      else pageQuestionIds.forEach(id => next.add(id));
+      return next;
+    });
+  };
+
+  const selectAllQuestions = () => {
+    setSelectedIds(new Set());
+    setSelectAllFiltered(true);
+  };
+
+  const handleBulkSubmit = async (action: AdminBulkEditalAction, editalIds: number[]) => {
+    if (selectedCount === 0) return;
+
+    setBulkSaving(true);
+    setBulkError("");
+
+    try {
+      const response = await adminService.bulkUpdateQuestions({
+        ...(selectAllFiltered
+          ? {
+              all_filtered: true,
+              filters: {
+                search: applied.search || undefined,
+                subject: applied.subject || undefined,
+                edital_id: applied.editalId ? Number(applied.editalId) : undefined,
+              },
+            }
+          : { question_ids: Array.from(selectedIds) }),
+        edital_action: action,
+        edital_ids: editalIds,
+      });
+
+      setBulkOpen(false);
+      clearSelection();
+      setFeedback(response.message);
+      setApplied(current => ({ ...current, page: 1 }));
+    } catch (bulkFailure) {
+      setBulkError(getAdminErrorMessage(bulkFailure, "Não foi possível editar as questões selecionadas."));
+    } finally {
+      setBulkSaving(false);
     }
   };
 
@@ -232,16 +311,66 @@ export default function AdminQuestionsPage() {
         </div>
       ) : (
         <>
-          <p className={styles.resultCount} role="status">
-            {pageData.total} {pageData.total === 1 ? "questão encontrada" : "questões encontradas"}
-          </p>
+          <div className={styles.resultsToolbar}>
+            <p className={styles.resultCount} role="status">
+              {pageData.total} {pageData.total === 1 ? "questão encontrada" : "questões encontradas"}
+            </p>
+            <div className={styles.selectionControls}>
+              {!selectAllFiltered && (
+                <button className={styles.selectionButton} onClick={togglePageSelection} type="button">
+                  {allPageSelected ? "Desmarcar página" : "Selecionar página"}
+                </button>
+              )}
+              {!selectAllFiltered && (
+                <button className={styles.selectionButton} onClick={selectAllQuestions} type="button">
+                  Selecionar todas as {pageData.total} questões
+                </button>
+              )}
+              {selectAllFiltered && (
+                <span className={styles.selectionNotice}>
+                  Todas as {pageData.total} questões filtradas estão selecionadas
+                </span>
+              )}
+              {selectedCount > 0 && (
+                <button className={styles.selectionButton} onClick={clearSelection} type="button">
+                  Limpar seleção
+                </button>
+              )}
+            </div>
+          </div>
+
+          {selectedCount > 0 && (
+            <div className={styles.bulkBar}>
+              <span>
+                <strong>{selectedCount}</strong> {selectedCount === 1 ? "questão selecionada" : "questões selecionadas"}
+              </span>
+              <button
+                className={styles.primaryButton}
+                onClick={() => { setBulkError(""); setBulkOpen(true); }}
+                type="button"
+              >
+                <FaPen size={12} aria-hidden="true" /> Editar editais em lote
+              </button>
+            </div>
+          )}
+
           <ul className={styles.questionList}>
             {pageData.data.map(question => (
               <li key={question.id} className={styles.questionCard}>
                 <div className={styles.questionCardTop}>
-                  <div className={styles.questionTags}>
-                    <span className={styles.tag}>{formatTitleCase(question.subject)}</span>
-                    <span className={styles.questionMeta}>{question.topic}</span>
+                  <div className={styles.questionSelectGroup}>
+                    <input
+                      className={styles.questionSelect}
+                      type="checkbox"
+                      aria-label={`Selecionar questão ${question.id}`}
+                      checked={selectAllFiltered || selectedIds.has(question.id)}
+                      disabled={selectAllFiltered}
+                      onChange={() => toggleQuestionSelection(question.id)}
+                    />
+                    <div className={styles.questionTags}>
+                      <span className={styles.tag}>{formatTitleCase(question.subject)}</span>
+                      <span className={styles.questionMeta}>{question.topic}</span>
+                    </div>
                   </div>
                   <div className={styles.itemActions}>
                     <Link className={styles.secondaryButton} href={`/admin/questoes/${question.id}`}>
@@ -302,6 +431,17 @@ export default function AdminQuestionsPage() {
         danger
         onConfirm={() => void handleDeleteConfirm()}
         onCancel={() => setDeleteTarget(null)}
+      />
+
+      <BulkQuestionEditDialog
+        open={bulkOpen}
+        count={selectedCount}
+        editais={editais}
+        busy={bulkSaving}
+        error={bulkError}
+        onCancel={() => { if (!bulkSaving) setBulkOpen(false); }}
+        onClearError={() => setBulkError("")}
+        onSubmit={(action, editalIds) => void handleBulkSubmit(action, editalIds)}
       />
     </main>
   );
