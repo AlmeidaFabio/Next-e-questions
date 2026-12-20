@@ -31,7 +31,7 @@
   gap: 2rem;
 }
 
-/* Seção de progresso */
+/* SeÃ§Ã£o de progresso */
 .progressSection {
   flex: 1;
   display: flex;
@@ -80,7 +80,7 @@
   100% { transform: translateX(100%); }
 }
 
-/* Seção de tempo */
+/* SeÃ§Ã£o de tempo */
 .timeSection {
   display: flex;
   flex-direction: column;
@@ -119,6 +119,12 @@
   max-width: 1200px;
   margin: 0 auto;
   width: 100%;
+}
+
+.contextRow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
 }
 
 /* Card de metadata */
@@ -169,7 +175,7 @@
   flex-shrink: 0;
 }
 
-/* Botões de navegação */
+/* BotÃµes de navegaÃ§Ã£o */
 .navigationButtons {
   display: flex;
   flex-wrap: wrap;
@@ -491,7 +497,7 @@
 @media (max-width: 640px) {
   .container {
     min-height: 100vh;
-    min-height: 100svh; /* Suporte para viewports dinâmicos */
+    min-height: 100svh; /* Suporte para viewports dinÃ¢micos */
   }
   .headerContent {
     padding: 0.75rem;
@@ -655,7 +661,7 @@
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
   }
-  /* Melhor área de toque para botões */
+  /* Melhor Ã¡rea de toque para botÃµes */
   .navButton,
   .finishButton {
     min-height: 44px;
@@ -663,7 +669,7 @@
   }
 }
 
-/* Orientação landscape em celulares */
+/* OrientaÃ§Ã£o landscape em celulares */
 @media (max-height: 500px) and (orientation: landscape) {
   .headerContent {
     flex-direction: row;
@@ -739,5 +745,121 @@
     background: rgba(255, 255, 255, 0.1);
     backdrop-filter: blur(10px);
     color: #e2e8f0;
+  }
+}
+
+@media (min-width: 1025px) {
+  .container {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .headerContent {
+    padding: 0.7rem 2rem;
+    gap: 1rem;
+  }
+
+  .progressSection {
+    gap: 0.35rem;
+  }
+
+  .timeText {
+    font-size: 1.25rem;
+  }
+
+  .scrollContainer {
+    gap: 0.65rem;
+    padding: 1rem 2rem 1.25rem;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .contextRow {
+    align-items: stretch;
+    flex-direction: row;
+  }
+
+  .contextRow .metadataCard {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .contextRow .questionMap {
+    display: flex;
+    flex: 0 0 300px;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .metadataCard {
+    padding: 0.75rem 1rem;
+    border-radius: 14px;
+  }
+
+  .metadataRow {
+    gap: 1rem;
+  }
+
+  .metadataItem {
+    gap: 0.2rem;
+  }
+
+  .metadataLabel {
+    font-size: 0.68rem;
+  }
+
+  .metadataValue {
+    font-size: 0.9rem;
+    line-height: 1.35;
+  }
+
+  .metadataDivider {
+    height: 2.05rem;
+  }
+
+  .questionMap {
+    padding: 0 1rem;
+    border-radius: 14px;
+  }
+
+  .questionMapSummary {
+    padding: 0.6rem 0;
+    font-size: 0.9rem;
+  }
+
+  .questionMapStats {
+    font-size: 0.78rem;
+  }
+
+  .questionMapGrid {
+    gap: 6px;
+    padding: 0 0 0.8rem;
+  }
+
+  .questionMapButton {
+    width: 34px;
+    height: 34px;
+    font-size: 0.8rem;
+    border-radius: 8px;
+  }
+
+  .examNotice,
+  .errorMessage {
+    margin: 0;
+  }
+
+  .navigationButtons {
+    margin: 0.75rem 0 0;
+    gap: 0.65rem;
+  }
+
+  .navButton,
+  .finishButton {
+    min-width: 100px;
+    padding: 0.65rem 1.2rem;
+    font-size: 0.9rem;
+    border-radius: 10px;
   }
 }

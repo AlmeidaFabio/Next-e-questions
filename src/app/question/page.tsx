@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useQuiz } from "@/hooks/useQuiz";
 import { useAuth } from "@/contexts/authContext";
 import { useRouter } from "next/navigation";
@@ -10,7 +10,7 @@ import { authService } from "@/services/authService";
 import questionService from "@/services/questionService";
 import ApiError from "@/utils/ApiError";
 import type { Option } from "@/types/Question";
-import Question from "@/components/Question";
+import Question, { QuestionExplanation } from "@/components/Question";
 import { FaBookmark, FaRegBookmark } from "react-icons/fa";
 import styles from "./page.module.css";
 
@@ -18,12 +18,17 @@ export default function QuestionPage() {
   const { state, dispatch } = useQuiz();
   const { logout } = useAuth();
   const router = useRouter();
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [isChecking, setIsChecking] = useState(false);
   const [showEmptyState, setShowEmptyState] = useState(false);
   const [answerError, setAnswerError] = useState("");
   const displayTime = formatTime(state.elapsedTime);
   const isExamMode = state.quizMode === "exam";
   const markedQuestions = useMemo(() => state.markedQuestions ?? {}, [state.markedQuestions]);
+
+  useEffect(() => {
+    scrollContainerRef.current?.scrollTo({ top: 0 });
+  }, [state.currentQuestionIndex]);
 
   // Memoized calculations
   const quizData = useMemo(() => {
@@ -244,25 +249,25 @@ export default function QuestionPage() {
         </div>
 
         {/* Conteúdo principal */}
-        <div className={styles.scrollContainer}>
-          {/* Metadata Card */}
-          <div className={styles.metadataCard}>
-            <div className={styles.metadataRow}>
-              <div className={styles.metadataItem}>
-                <span className={styles.metadataLabel}>Disciplina</span>
-                <span className={styles.metadataValue}>
-                  {formatTitleCase(quizData.currentQuestion.subject)}
-                </span>
-              </div>
-              <div className={styles.metadataDivider} />
-              <div className={styles.metadataItem}>
-                <span className={styles.metadataLabel}>Tópico</span>
-                <span className={styles.metadataValue}>{quizData.currentQuestion.topic}</span>
+        <div ref={scrollContainerRef} className={styles.scrollContainer}>
+          <div className={styles.contextRow}>
+            <div className={styles.metadataCard}>
+              <div className={styles.metadataRow}>
+                <div className={styles.metadataItem}>
+                  <span className={styles.metadataLabel}>Disciplina</span>
+                  <span className={styles.metadataValue}>
+                    {formatTitleCase(quizData.currentQuestion.subject)}
+                  </span>
+                </div>
+                <div className={styles.metadataDivider} />
+                <div className={styles.metadataItem}>
+                  <span className={styles.metadataLabel}>Tópico</span>
+                  <span className={styles.metadataValue}>{quizData.currentQuestion.topic}</span>
+                </div>
               </div>
             </div>
-          </div>
 
-          <details className={styles.questionMap}>
+            <details className={styles.questionMap}>
             <summary className={styles.questionMapSummary}>
               <span>Mapa de questões</span>
               <span className={styles.questionMapStats}>
@@ -300,9 +305,9 @@ export default function QuestionPage() {
                 );
               })}
             </div>
-          </details>
+            </details>
+          </div>
 
-          {/* Enunciado da questão */}
           <Question
             question={quizData.currentQuestion.question}
             options={quizData.currentQuestion.options}
@@ -311,7 +316,8 @@ export default function QuestionPage() {
             isAnswered={!isExamMode && quizData.isCurrentQuestionAnswered}
             isChecking={isChecking}
             onSelect={handleSelectOption}
-            explanation={quizData.currentResult?.explanation ?? quizData.currentQuestion.explanation ?? ""}
+            explanation=""
+            showExplanation={false}
           />
 
           {isExamMode && quizData.isCurrentQuestionAnswered && (
@@ -324,7 +330,12 @@ export default function QuestionPage() {
             <p className={styles.errorMessage} role="alert">{answerError}</p>
           )}
 
-          {/* Navegação entre questões */}
+          {!isExamMode && quizData.isCurrentQuestionAnswered && (
+            <QuestionExplanation
+              explanation={quizData.currentResult?.explanation ?? quizData.currentQuestion.explanation ?? ""}
+            />
+          )}
+
           <div className={styles.navigationButtons}>
             <button
               className={styles.navButton}
@@ -346,7 +357,7 @@ export default function QuestionPage() {
                 : <FaRegBookmark size={14} aria-hidden="true" />}
               {quizData.isCurrentQuestionMarked ? "Marcada" : "Marcar"}
             </button>
-            
+
             {quizData.hasNextQuestion && (
               <button
                 className={styles.navButton}
@@ -357,7 +368,7 @@ export default function QuestionPage() {
                 Próxima
               </button>
             )}
-            
+
             {quizData.allQuestionsAnswered && (
               <button
                 className={styles.finishButton}

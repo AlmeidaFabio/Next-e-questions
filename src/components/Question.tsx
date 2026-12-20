@@ -11,6 +11,7 @@ interface QuestionProps {
   isChecking?: boolean;
   onSelect: (option: Option) => void;
   explanation: string;
+  showExplanation?: boolean;
 }
 
 // Tipos para estados das opções
@@ -139,6 +140,19 @@ const OptionItem: React.FC<OptionItemProps> = memo(({
 
 OptionItem.displayName = 'OptionItem';
 
+export const QuestionExplanation: React.FC<{ explanation: string }> = memo(({ explanation }) => (
+  <div className={styles.explanationCard}>
+    <div className={styles.explanationHeader}>
+      <h3 className={styles.explanationTitle}>Explicação</h3>
+    </div>
+    <div className={styles.explanationContainer}>
+      <p className={styles.explanationText}>{explanation}</p>
+    </div>
+  </div>
+));
+
+QuestionExplanation.displayName = 'QuestionExplanation';
+
 // Componente principal otimizado
 const Question: React.FC<QuestionProps> = memo(({
   question,
@@ -149,6 +163,7 @@ const Question: React.FC<QuestionProps> = memo(({
   isChecking = false,
   onSelect,
   explanation,
+  showExplanation = true,
 }) => {
   // Memoizar as opções processadas
   const processedOptions = useMemo(() => {
@@ -180,16 +195,7 @@ const Question: React.FC<QuestionProps> = memo(({
           />
         ))}
       </div>
-      {isAnswered && (
-        <div className={styles.explanationCard}>
-          <div className={styles.explanationHeader}>
-            <h3 className={styles.explanationTitle}>Explicação</h3>
-          </div>
-          <div className={styles.explanationContainer}>
-            <p className={styles.explanationText}>{explanation}</p>
-          </div>
-        </div>
-      )}
+      {showExplanation && isAnswered && <QuestionExplanation explanation={explanation} />}
     </>
   );
 });
